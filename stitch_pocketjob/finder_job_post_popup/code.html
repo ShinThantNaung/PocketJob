@@ -1,0 +1,719 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Finder Job Post Popup — PocketJob</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'light-primary': '#0037B0',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#1D4ED8',
+        'light-on-primary-container': '#FFFFFF',
+        'light-secondary': '#BA0035',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FFDADA',
+        'light-on-secondary-container': '#68001A',
+        'light-tertiary': '#7F2500',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#FFDBCF',
+        'light-on-tertiary-container': '#5C1900',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FAF8FF',
+        'light-on-background': '#1A1B23',
+        'light-surface': '#FAF8FF',
+        'light-surface-dim': '#D9D9E5',
+        'light-surface-bright': '#FAF8FF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F3F2FE',
+        'light-surface-container': '#EDEDF9',
+        'light-surface-container-high': '#E8E7F3',
+        'light-surface-container-highest': '#E2E1ED',
+        'light-on-surface': '#1A1B23',
+        'light-surface-variant': '#E0E1F4',
+        'light-on-surface-variant': '#434655',
+        'light-outline': '#747686',
+        'light-outline-variant': '#C4C5D7',
+        'light-inverse-surface': '#2E3039',
+        'light-inverse-on-surface': '#F0F0FB',
+        'light-inverse-primary': '#B7C4FF',
+        'dark-primary': '#B7C4FF',
+        'dark-on-primary': '#002682',
+        'dark-primary-container': '#1D4ED8',
+        'dark-on-primary-container': '#CAD3FF',
+        'dark-secondary': '#FFB3B6',
+        'dark-on-secondary': '#68001A',
+        'dark-secondary-container': '#CC003C',
+        'dark-on-secondary-container': '#FFDCDC',
+        'dark-tertiary': '#FFB59C',
+        'dark-on-tertiary': '#5C1900',
+        'dark-tertiary-container': '#A73400',
+        'dark-on-tertiary-container': '#FFC9B7',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#11131B',
+        'dark-on-background': '#E2E1ED',
+        'dark-surface': '#11131B',
+        'dark-surface-dim': '#11131B',
+        'dark-surface-bright': '#373942',
+        'dark-surface-container-lowest': '#0C0E16',
+        'dark-surface-container-low': '#1A1B23',
+        'dark-surface-container': '#1E1F27',
+        'dark-surface-container-high': '#282932',
+        'dark-surface-container-highest': '#33343D',
+        'dark-on-surface': '#E2E1ED',
+        'dark-surface-variant': '#434655',
+        'dark-on-surface-variant': '#C4C5D7',
+        'dark-outline': '#8E90A0',
+        'dark-outline-variant': '#434655',
+        'dark-inverse-surface': '#E2E1ED',
+        'dark-inverse-on-surface': '#2E3039',
+        'dark-inverse-primary': '#2151DA',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Outfit"', 'sans-serif'],
+        'headline': ['"Outfit"', 'sans-serif'],
+        'title': ['"Hanken Grotesk"', 'sans-serif'],
+        'body': ['"Hanken Grotesk"', 'sans-serif'],
+        'label': ['"Hanken Grotesk"', 'sans-serif'],
+        'mono': ['"Geist Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&amp;family=Hanken+Grotesk:wght@400;500;600;700&amp;family=Geist+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col bg-light-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Top App Shell (Finder) -->
+    <header aria-hidden="true" inert class="sticky top-0 z-20 bg-light-surface-container-lowest border-b border-light-outline-variant">
+      <div class="max-w-7xl mx-auto px-gutter-lg h-16 flex items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-xl">
+          <a href="#newsfeed" class="flex items-center gap-gutter-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary rounded">
+            <span class="w-9 h-9 rounded bg-light-primary text-light-on-primary inline-flex items-center justify-center">
+              <span class="material-symbols-outlined text-title-lg" aria-hidden="true">work</span>
+            </span>
+            <span data-design-text-token="title-lg" class="font-headline text-title-lg text-light-on-surface">PocketJob</span>
+          </a>
+
+          <nav aria-label="Finder primary navigation" class="hidden md:flex items-center gap-gutter-xs">
+            <a href="#newsfeed" aria-current="page" class="inline-flex items-center gap-gutter-sm px-3 py-2 rounded bg-light-surface-container-low text-light-primary">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">dynamic_feed</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Newsfeed</span>
+            </a>
+            <a href="#notifications" class="inline-flex items-center gap-gutter-sm px-3 py-2 rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">notifications</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Notifications</span>
+              <!-- COMPONENT: badge-numeric -->
+              <span data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" role="status" aria-label="3 unread notifications" class="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-light-secondary text-light-on-secondary tabular-nums">
+                <span data-design-text-token="label-md" class="font-label text-label-md">3</span>
+              </span>
+            </a>
+            <a href="#profile" class="inline-flex items-center gap-gutter-sm px-3 py-2 rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">person</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Profile</span>
+            </a>
+          </nav>
+        </div>
+
+        <div class="flex items-center gap-gutter-md">
+          <div class="hidden sm:flex items-center gap-gutter-sm pr-gutter-sm border-r border-light-outline-variant">
+            <span class="w-8 h-8 rounded-full bg-light-surface-container text-light-primary inline-flex items-center justify-center">
+              <span data-design-text-token="label-md" class="font-label text-label-md">ML</span>
+            </span>
+            <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">Maya Lin</span>
+          </div>
+          <!-- COMPONENT: button-tertiary -->
+          <button id="logout-btn" data-component-id="button-tertiary" data-component-type="button" data-component-variant="tertiary" type="button" class="inline-flex items-center justify-center gap-gutter-sm px-3 py-2 rounded border border-light-error/30 text-light-error hover:bg-light-error-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-error transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">logout</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Log out</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main aria-hidden="true" inert class="flex-1 max-w-7xl w-full mx-auto px-gutter-lg pt-gutter-xl pb-24 flex flex-col gap-gutter-lg">
+
+      <!-- Search Header (Search bar only, no filters) -->
+      <section aria-label="Job search" class="flex flex-col gap-gutter-md">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-gutter-sm">
+          <div>
+            <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface text-balance">Part-time job newsfeed</h1>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant text-pretty">Browse open shifts from local recruiters and apply with your saved profile and CV.</p>
+          </div>
+          <span id="results-count" data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant tabular-nums">5 job posts</span>
+        </div>
+
+        <!-- COMPONENT: searchbar-standard -->
+        <form id="job-search-form" data-component-id="searchbar-standard" data-component-type="searchbar" data-component-variant="standard" role="search" class="flex items-center gap-gutter-sm bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-1.5 focus-within:border-light-primary focus-within:ring-2 focus-within:ring-light-primary/20 transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-light-on-surface-variant pl-3 text-title-lg" aria-hidden="true">search</span>
+          <input id="search-input-01" type="search" aria-label="Search job posts" placeholder="Search by job title, location, or description..." class="w-full border-0 bg-transparent text-body-md font-body text-light-on-surface placeholder:text-light-on-surface-variant focus:ring-0 py-2 px-2">
+          <button type="submit" aria-label="Submit search" class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary transition-colors duration-state-change shrink-0">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Search</span>
+          </button>
+        </form>
+      </section>
+
+      <!-- Spacious 2-Column Job Grid -->
+      <section aria-label="Job listings" class="flex flex-col gap-gutter-md">
+        <div id="job-list" class="grid grid-cols-1 md:grid-cols-2 gap-gutter-lg items-stretch" role="list"></div>
+      </section>
+
+    </main>
+
+    <!-- Job Description Pop-Out Modal (Open by default to showcase popup state) -->
+    <div id="job-detail-modal" role="dialog" aria-modal="true" aria-labelledby="modal-job-title" class="fixed inset-0 z-40 flex items-center justify-center p-gutter-lg bg-light-surface-container-high/30 backdrop-blur-sm">
+      <div id="job-detail-pane" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-xl max-w-2xl w-full flex flex-col gap-gutter-lg shadow-lg"></div>
+    </div>
+
+    <!-- Logout Warning Reminder Modal -->
+    <div id="logout-modal" role="dialog" aria-modal="true" aria-labelledby="logout-modal-title" class="hidden fixed inset-0 z-50 flex items-center justify-center p-gutter-lg bg-light-on-surface/50">
+      <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-xl max-w-md w-full flex flex-col gap-gutter-lg">
+        <div class="flex items-start gap-gutter-md">
+          <span class="w-11 h-11 rounded-full bg-light-error-container text-light-error inline-flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">warning</span>
+          </span>
+          <div class="flex flex-col gap-gutter-xs">
+            <h2 id="logout-modal-title" data-design-text-token="title-lg" class="font-headline text-title-lg text-light-on-surface">Log out of PocketJob?</h2>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">You will be signed out and returned to the login page. Any unsaved changes will be lost.</p>
+          </div>
+        </div>
+        <div class="flex items-center justify-end gap-gutter-sm pt-gutter-md border-t border-light-outline-variant">
+          <button id="cancel-logout-btn" type="button" class="px-4 py-2 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:bg-light-surface-container-low transition-colors duration-state-change">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Stay signed in</span>
+          </button>
+          <button id="confirm-logout-btn" type="button" class="px-4 py-2 rounded bg-light-error text-light-on-error hover:bg-light-secondary transition-colors duration-state-change">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Yes, log out</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Status Toast -->
+    <div id="toast-banner" role="status" aria-live="polite" class="hidden fixed bottom-6 right-6 z-30 bg-light-inverse-surface text-light-inverse-on-surface px-4 py-3 rounded-md flex items-center gap-gutter-sm border border-light-outline-variant">
+      <span class="material-symbols-outlined text-title-md text-light-inverse-primary" aria-hidden="true">check_circle</span>
+      <span id="toast-message" data-design-text-token="body-md" class="font-body text-body-md">Application sent.</span>
+    </div>
+
+  </div>
+
+  <script>
+    const jobs = [
+      {
+        id: 'job-1',
+        title: 'Weekend Barista',
+        recruiter: 'Northside Roasters',
+        location: 'Downtown — 412 Alder St',
+        wage: '$18.50/hr + tips',
+        jobTime: 'Sat & Sun',
+        workingHour: '7:00 AM – 1:00 PM',
+        vacancies: 2,
+        stage: 'Recruiting',
+        postedAgo: '2 hours ago',
+        contact: 'hiring@northsideroasters.com • (503) 555-0148',
+        description: 'Prepare espresso and pour-over drinks, greet morning regulars, and keep the pastry case and brew bar organized during weekend hours. Training on our La Marzocco machine is provided on your first shift.',
+        poster: {
+          manager: 'Alex Rivera',
+          avatar: 'storefront',
+          memberSince: 'Joined Mar 2024',
+          activePosts: 2,
+          bio: 'Neighborhood specialty coffee roaster in downtown Portland. We offer flexible weekend and morning shifts for students and part-time baristas.'
+        }
+      },
+      {
+        id: 'job-2',
+        title: 'Library Desk Assistant',
+        recruiter: 'Westfield Public Library',
+        location: 'Westfield — 180 Oak Ave',
+        wage: '$17.00/hr',
+        jobTime: 'Mon, Wed, Fri',
+        workingHour: '4:00 PM – 8:00 PM',
+        vacancies: 1,
+        stage: 'Recruiting',
+        postedAgo: '5 hours ago',
+        contact: 'staffing@westfieldlib.org • (503) 555-0192',
+        description: 'Check in and check out books, assist patrons with catalog searches, and reshelve returned media across the second-floor quiet reading rooms. Ideal for college students seeking calm evening hours.',
+        poster: {
+          manager: 'Clara Chen',
+          avatar: 'local_library',
+          memberSince: 'Joined Jan 2024',
+          activePosts: 1,
+          bio: 'Community branch library serving Westfield and nearby campus neighborhoods with quiet study spaces and evening programs.'
+        }
+      },
+      {
+        id: 'job-3',
+        title: 'Campus Bookstore Associate',
+        recruiter: 'University Commons',
+        location: 'University District — Student Union',
+        wage: 'Negotiable',
+        jobTime: 'Tue & Thu',
+        workingHour: '11:00 AM – 4:00 PM',
+        vacancies: 3,
+        stage: 'Recruiting',
+        postedAgo: '1 day ago',
+        contact: 'jobs@ucommonsbooks.com • (503) 555-0115',
+        description: 'Help students locate course textbooks, restock stationery shelves, and operate the point-of-sale register during peak midday breaks. Flexible exam-week scheduling available.',
+        poster: {
+          manager: 'Marcus Vance',
+          avatar: 'school',
+          memberSince: 'Joined Sep 2023',
+          activePosts: 3,
+          bio: 'Student-centered campus bookstore offering textbook rentals, supplies, and exam-friendly part-time shifts.'
+        }
+      },
+      {
+        id: 'job-4',
+        title: 'Evening Dog Walker',
+        recruiter: 'Oakwood Pet Care',
+        location: 'Oakwood Neighborhood',
+        wage: '$21.00/hr',
+        jobTime: 'Mon – Fri',
+        workingHour: '5:30 PM – 7:30 PM',
+        vacancies: 0,
+        stage: 'Full',
+        postedAgo: '2 days ago',
+        contact: 'care@oakwoodpets.com • (503) 555-0164',
+        description: 'Walk two friendly golden retrievers along the Oakwood park trail for 45 minutes each evening, refresh water bowls, and send a quick photo update to the owner.',
+        poster: {
+          manager: 'Hannah Brooks',
+          avatar: 'pets',
+          memberSince: 'Joined Jun 2024',
+          activePosts: 1,
+          bio: 'Local pet-sitting and dog-walking team covering Oakwood and Laurelhurst neighborhoods.'
+        }
+      },
+      {
+        id: 'job-5',
+        title: 'Math & Physics Tutor',
+        recruiter: 'BrightPath Learning Center',
+        location: 'Midtown — 95 Cedar Blvd',
+        wage: '$24.00/hr',
+        jobTime: 'Tue, Thu, Sat',
+        workingHour: '3:30 PM – 6:30 PM',
+        vacancies: 2,
+        stage: 'Recruiting',
+        postedAgo: '3 days ago',
+        contact: 'tutors@brightpathcenter.org • (503) 555-0183',
+        description: 'Lead small-group tutoring sessions for high school algebra, pre-calculus, and introductory physics students. Lesson worksheets and practice sets are prepared in advance.',
+        poster: {
+          manager: 'Dr. Priya Nair',
+          avatar: 'menu_book',
+          memberSince: 'Joined Feb 2024',
+          activePosts: 2,
+          bio: 'After-school STEM learning studio supporting high school and college students with small-group tutoring.'
+        }
+      }
+    ];
+
+    let activeJobId = 'job-1';
+    const appliedJobIds = new Set();
+    const reportedJobIds = new Set();
+
+    const jobListEl = document.getElementById('job-list');
+    const detailModalEl = document.getElementById('job-detail-modal');
+    const detailPaneEl = document.getElementById('job-detail-pane');
+    const searchFormEl = document.getElementById('job-search-form');
+    const searchInputEl = document.getElementById('search-input-01');
+    const resultsCountEl = document.getElementById('results-count');
+    const toastBannerEl = document.getElementById('toast-banner');
+    const toastMessageEl = document.getElementById('toast-message');
+    const logoutModalEl = document.getElementById('logout-modal');
+    let toastTimer = null;
+
+    function showToast(msg) {
+      toastMessageEl.textContent = msg;
+      toastBannerEl.classList.remove('hidden');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toastBannerEl.classList.add('hidden');
+      }, 3000);
+    }
+
+    function getStageBadgeHTML(stage) {
+      if (stage === 'Recruiting') {
+        return `
+          <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-success-container text-on-success-container shrink-0">
+            <span data-design-text-token="label-md" class="font-label text-label-md">Recruiting</span>
+          </span>
+        `;
+      }
+      return `
+        <span data-component-id="badge-warning" data-component-type="badge" data-component-variant="warning" role="status" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-warning-container text-on-warning-container shrink-0">
+          <span data-design-text-token="label-md" class="font-label text-label-md">Full</span>
+        </span>
+      `;
+    }
+
+    function renderJobList(filteredJobs) {
+      resultsCountEl.textContent = `${filteredJobs.length} job ${filteredJobs.length === 1 ? 'post' : 'posts'}`;
+
+      jobListEl.innerHTML = filteredJobs.map((job) => `
+        <div
+          role="button"
+          tabindex="0"
+          data-job-id="${job.id}"
+          data-component-id="card-interactive-2"
+          data-component-type="card"
+          data-component-variant="interactive"
+          class="h-full bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg cursor-pointer hover:border-light-primary hover:bg-light-surface-container-low transition-colors duration-state-change ease-state-change flex flex-col justify-between gap-gutter-md"
+        >
+          <header class="flex items-start justify-between gap-gutter-sm">
+            <div class="flex flex-col gap-1">
+              <h2 data-design-text-token="title-lg" class="font-headline text-title-lg text-light-on-surface">${job.title}</h2>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">${job.recruiter}</p>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">${job.location}</p>
+            </div>
+            ${getStageBadgeHTML(job.stage)}
+          </header>
+          <div class="flex flex-wrap items-center justify-between gap-gutter-sm pt-3 border-t border-light-outline-variant">
+            <span data-design-text-token="mono-md" class="font-mono text-mono-md text-light-on-surface tabular-nums">${job.wage}</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant tabular-nums">${job.jobTime} • ${job.workingHour} • ${job.vacancies} ${job.vacancies === 1 ? 'vacancy' : 'vacancies'}</span>
+          </div>
+        </div>
+      `).join('');
+
+      jobListEl.querySelectorAll('[data-job-id]').forEach((el) => {
+        el.addEventListener('click', () => openJobModal(el.getAttribute('data-job-id')));
+      });
+    }
+
+    function openJobModal(jobId) {
+      activeJobId = jobId;
+      const job = jobs.find((j) => j.id === jobId);
+      if (!job) return;
+      renderDetailModal(job);
+      detailModalEl.classList.remove('hidden');
+    }
+
+    function closeJobModal() {
+      detailModalEl.classList.add('hidden');
+      activeJobId = null;
+    }
+
+    function renderDetailModal(job) {
+      const isFull = job.stage === 'Full';
+      const isApplied = appliedJobIds.has(job.id);
+      const isReported = reportedJobIds.has(job.id);
+
+      let applyButtonHTML = '';
+      if (isFull) {
+        applyButtonHTML = `
+          <button
+            data-component-id="button-primary-disabled"
+            data-component-type="button"
+            data-component-variant="primary"
+            type="button"
+            disabled
+            class="inline-flex items-center justify-center gap-gutter-sm px-5 py-2.5 rounded bg-light-surface-container-high text-light-on-surface-variant cursor-not-allowed opacity-70"
+          >
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Position filled</span>
+          </button>
+        `;
+      } else if (isApplied) {
+        applyButtonHTML = `
+          <button
+            id="apply-btn"
+            data-component-id="button-secondary"
+            data-component-type="button"
+            data-component-variant="secondary"
+            type="button"
+            disabled
+            class="inline-flex items-center justify-center gap-gutter-sm px-5 py-2.5 rounded border border-success bg-success-container text-on-success-container"
+          >
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">check_circle</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Applied with profile & CV</span>
+          </button>
+        `;
+      } else {
+        applyButtonHTML = `
+          <button
+            id="apply-btn"
+            data-component-id="button-primary"
+            data-component-type="button"
+            data-component-variant="primary"
+            type="button"
+            class="inline-flex items-center justify-center gap-gutter-sm px-5 py-2.5 rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2 transition-colors duration-state-change ease-state-change"
+          >
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Apply for this job</span>
+          </button>
+        `;
+      }
+
+      detailPaneEl.innerHTML = `
+        <header class="flex flex-col gap-gutter-sm pb-gutter-md border-b border-light-outline-variant">
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <div class="flex items-center gap-gutter-sm">
+              ${getStageBadgeHTML(job.stage)}
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Posted ${job.postedAgo}</span>
+            </div>
+            <div class="flex items-center gap-gutter-xs">
+              <button
+                id="report-btn"
+                type="button"
+                ${isReported ? 'disabled' : ''}
+                class="inline-flex items-center justify-center gap-gutter-sm px-3 py-2 rounded text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-error focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary transition-colors duration-state-change ease-state-change"
+              >
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">flag</span>
+                <span data-design-text-token="label-lg" class="font-label text-label-lg">${isReported ? 'Reported' : 'Report post'}</span>
+              </button>
+              <button
+                id="close-job-modal"
+                type="button"
+                aria-label="Close job details"
+                class="inline-flex items-center justify-center w-9 h-9 rounded border border-light-outline-variant text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change"
+              >
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
+              </button>
+            </div>
+          </div>
+          <h2 id="modal-job-title" data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface text-balance">${job.title}</h2>
+          <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+            <div class="flex items-center gap-gutter-sm">
+              <span class="w-8 h-8 rounded-full bg-light-surface-container-low border border-light-outline-variant text-light-primary inline-flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">${job.poster.avatar}</span>
+              </span>
+              <p data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface-variant">${job.recruiter}</p>
+            </div>
+            <button
+              id="view-poster-btn"
+              type="button"
+              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded border border-light-outline-variant bg-light-surface-container-low text-light-primary hover:bg-light-surface-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary transition-colors duration-state-change"
+            >
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">person</span>
+              <span data-design-text-token="label-md" class="font-label text-label-md">View poster profile</span>
+            </button>
+          </div>
+        </header>
+
+        <dl class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md bg-light-surface-container-low rounded-md p-gutter-md">
+          <div class="flex items-start gap-gutter-sm">
+            <span class="material-symbols-outlined text-title-md text-light-primary mt-0.5" aria-hidden="true">payments</span>
+            <div>
+              <dt data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">Wage</dt>
+              <dd data-design-text-token="mono-md" class="font-mono text-mono-md text-light-on-surface tabular-nums">${job.wage}</dd>
+            </div>
+          </div>
+          <div class="flex items-start gap-gutter-sm">
+            <span class="material-symbols-outlined text-title-md text-light-primary mt-0.5" aria-hidden="true">location_on</span>
+            <div>
+              <dt data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">Location</dt>
+              <dd data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">${job.location}</dd>
+            </div>
+          </div>
+          <div class="flex items-start gap-gutter-sm">
+            <span class="material-symbols-outlined text-title-md text-light-primary mt-0.5" aria-hidden="true">calendar_today</span>
+            <div>
+              <dt data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">Job time & working hours</dt>
+              <dd data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface tabular-nums">${job.jobTime} • ${job.workingHour}</dd>
+            </div>
+          </div>
+          <div class="flex items-start gap-gutter-sm">
+            <span class="material-symbols-outlined text-title-md text-light-primary mt-0.5" aria-hidden="true">group</span>
+            <div>
+              <dt data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">Vacancies</dt>
+              <dd data-design-text-token="mono-md" class="font-mono text-mono-md text-light-on-surface tabular-nums">${job.vacancies} ${job.vacancies === 1 ? 'opening' : 'openings'}</dd>
+            </div>
+          </div>
+        </dl>
+
+        <div class="flex flex-col gap-gutter-xs max-w-prose">
+          <h3 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Role description</h3>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant text-pretty">${job.description}</p>
+        </div>
+
+        <div class="flex items-start gap-gutter-sm p-gutter-md rounded border border-light-outline-variant bg-light-surface">
+          <span class="material-symbols-outlined text-title-md text-light-on-surface-variant mt-0.5" aria-hidden="true">mail</span>
+          <div>
+            <p data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Recruiter contact</p>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">${job.contact}</p>
+          </div>
+        </div>
+
+        <footer class="pt-gutter-md border-t border-light-outline-variant flex flex-wrap items-center justify-between gap-gutter-md">
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">
+            ${isFull ? 'This post is flagged as filled and no longer accepts applications.' : 'Your profile and uploaded CV will be shared with the recruiter.'}
+          </p>
+          ${applyButtonHTML}
+        </footer>
+      `;
+
+      document.getElementById('close-job-modal').addEventListener('click', closeJobModal);
+      document.getElementById('view-poster-btn').addEventListener('click', () => renderPosterProfileModal(job));
+
+      const applyBtn = document.getElementById('apply-btn');
+      if (applyBtn && !isFull && !isApplied) {
+        applyBtn.addEventListener('click', () => {
+          appliedJobIds.add(job.id);
+          showToast(`Applied to ${job.title} at ${job.recruiter}.`);
+          renderDetailModal(job);
+        });
+      }
+
+      const reportBtn = document.getElementById('report-btn');
+      if (reportBtn && !isReported) {
+        reportBtn.addEventListener('click', () => {
+          reportedJobIds.add(job.id);
+          showToast(`Reported "${job.title}" to admin moderation.`);
+          renderDetailModal(job);
+        });
+      }
+    }
+
+    function renderPosterProfileModal(job) {
+      detailPaneEl.innerHTML = `
+        <header class="flex flex-col gap-gutter-md pb-gutter-md border-b border-light-outline-variant">
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <button
+              id="back-to-job-btn"
+              type="button"
+              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded border border-light-outline-variant bg-light-surface-container-low text-light-on-surface hover:bg-light-surface-container transition-colors duration-state-change"
+            >
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_back</span>
+              <span data-design-text-token="label-md" class="font-label text-label-md">Back to job post</span>
+            </button>
+            <button
+              id="close-job-modal"
+              type="button"
+              aria-label="Close poster profile"
+              class="inline-flex items-center justify-center w-9 h-9 rounded border border-light-outline-variant text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change"
+            >
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
+            </button>
+          </div>
+          <div class="flex items-center gap-gutter-md">
+            <span class="w-14 h-14 rounded-full bg-light-surface-container-low border-2 border-light-primary text-light-primary inline-flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-headline-lg" aria-hidden="true">${job.poster.avatar}</span>
+            </span>
+            <div class="flex flex-col gap-1">
+              <h2 id="modal-job-title" data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">${job.recruiter}</h2>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">Hiring manager: ${job.poster.manager} • ${job.poster.memberSince}</p>
+            </div>
+          </div>
+        </header>
+
+        <div class="flex flex-col gap-gutter-xs max-w-prose">
+          <h3 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">About this recruiter</h3>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant text-pretty">${job.poster.bio}</p>
+        </div>
+
+        <dl class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md bg-light-surface-container-low rounded-md p-gutter-md">
+          <div>
+            <dt data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">Primary location</dt>
+            <dd data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">${job.location}</dd>
+          </div>
+          <div>
+            <dt data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">Active hiring posts</dt>
+            <dd data-design-text-token="mono-md" class="font-mono text-mono-md text-light-on-surface tabular-nums">${job.poster.activePosts} open ${job.poster.activePosts === 1 ? 'post' : 'posts'}</dd>
+          </div>
+        </dl>
+
+        <div class="flex items-start gap-gutter-sm p-gutter-md rounded border border-light-outline-variant bg-light-surface">
+          <span class="material-symbols-outlined text-title-md text-light-on-surface-variant mt-0.5" aria-hidden="true">mail</span>
+          <div>
+            <p data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Direct contact</p>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">${job.contact}</p>
+          </div>
+        </div>
+
+        <footer class="pt-gutter-md border-t border-light-outline-variant flex items-center justify-between gap-gutter-md">
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Viewing poster profile for ${job.title}</span>
+          <button
+            id="footer-back-btn"
+            type="button"
+            class="inline-flex items-center justify-center gap-gutter-sm px-4 py-2 rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container transition-colors duration-state-change"
+          >
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Return to job post</span>
+          </button>
+        </footer>
+      `;
+
+      document.getElementById('close-job-modal').addEventListener('click', closeJobModal);
+      document.getElementById('back-to-job-btn').addEventListener('click', () => renderDetailModal(job));
+      document.getElementById('footer-back-btn').addEventListener('click', () => renderDetailModal(job));
+    }
+
+    detailModalEl.addEventListener('click', (e) => { if (e.target === detailModalEl) closeJobModal(); });
+    document.getElementById('logout-btn').addEventListener('click', () => logoutModalEl.classList.remove('hidden'));
+    document.getElementById('cancel-logout-btn').addEventListener('click', () => logoutModalEl.classList.add('hidden'));
+    document.getElementById('confirm-logout-btn').addEventListener('click', () => {
+      logoutModalEl.classList.add('hidden');
+      showToast('Logged out. Redirecting to login...');
+    });
+    logoutModalEl.addEventListener('click', (e) => { if (e.target === logoutModalEl) logoutModalEl.classList.add('hidden'); });
+
+    renderJobList(jobs);
+    openJobModal('job-1');
+  </script>
+
+
+</body></html>
