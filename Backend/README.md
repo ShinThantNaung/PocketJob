@@ -19,3 +19,9 @@ From `Backend`, run `npm ci` and then `npm run dev`. Use `npm start` to run with
 | `admin` | `/admin/reports` | Admins review and dismiss reports and can remove reported job posts. This workflow is specified in the PRD. |
 
 When implementing these routes, require an active session for feature access outside registration, sign-in, and the forgot/reset password flow. Enforce role and resource ownership on the server before returning data or making changes, including when serving CV files. Use the Prisma status values for jobs (`RECRUITING`, `FULL`, `DELETED`) and applications (`PENDING`, `ACCEPTED`, `REJECTED`).
+
+## HTTP errors
+
+Import `HttpException` from `src/shared/http-exception.js` and throw it from a route or service for an expected failure. For example, `throw new HttpException(409, 'You already applied to this job')` sends HTTP 409 with `{"error":"You already applied to this job"}`. The message is visible to API callers. Omit it to use the standard status message.
+
+The shared handler runs after the routes and handles synchronous throws and rejected Express route handlers. Unexpected exceptions return a generic HTTP 500 response.

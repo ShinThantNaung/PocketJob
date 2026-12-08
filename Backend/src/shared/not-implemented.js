@@ -1,4 +1,5 @@
-export function notImplemented(_req, res) {
-  res.set('Cache-Control', 'no-store');
-  res.status(501).json({ error: 'Endpoint not implemented' });
+import { HttpException } from './http-exception.js';
+
+export function notImplemented() {
+  throw new HttpException(501, 'Endpoint not implemented');
 }
