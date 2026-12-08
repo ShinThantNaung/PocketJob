@@ -1,19 +1,19 @@
-# React + Vite
+# PocketJob frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+From `Frontend/PocketJob`, run `npm ci` and `npm run dev`. Run `npm run lint` and `npm run build` to check the scaffold.
 
-Currently, two official plugins are available:
+`src/App.jsx` starts the browser router, `src/app/AppRoutes.jsx` defines the route tree, and `src/app/AppLayout.jsx` provides shared navigation. Each module owns its screens and feature-specific components. Put UI used across unrelated features in `src/shared`.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+| Module | Screens or actions | Intended access |
+| --- | --- | --- |
+| `auth` | `/login`, `/register`, `/forgot-password`, `/reset-password`, `/change-password` | Public account screens. Password changes require sign-in. |
+| `job-posts` | `/jobs`, `/jobs/:jobPostId`, `/jobs/new`, `/jobs/manage`, `/jobs/manage/:jobPostId` | Finder and recruiter share the feed and details. Only recruiters can create and manage posts. |
+| `applications` | Apply from a job detail. Review applicants and view their CV from post management. | Finder applies. The recruiter who owns the post reviews applications. |
+| `profiles` | `/profile`, `/profiles/:userId` | Finder and recruiter profile screens. CV and availability controls belong in the profile module. |
+| `notifications` | `/notifications` | Finder and recruiter inbox with read and unread states. |
+| `reports` | Report a post from job details or a user from their profile or applicant review. | Finder and recruiter reporting actions. |
+| `admin` | `/admin/reports`, `/admin/reports/:reportId` | Admin report queue and review. |
 
-## React Compiler
+The screens and action controls are placeholders. `App` defaults to a signed-out session, so the root URL and protected routes lead to `/login`. When backend authentication is implemented, supply the server-confirmed session role (`FINDER`, `RECRUITER`, or `ADMIN`). The frontend uses the role for navigation and route visibility. The backend must enforce authentication, ownership, and access to resources, including CVs.
 
-The React Compiler is enabled on this template. See [this documentation](https://react.dev/learn/react-compiler) for more information.
-
-Note: This will impact Vite dev & build performances.
-You can also try [the experimental native React Compiler support in plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react/README.md#rust-react-compiler) by using `compiler: true` in the plugin options instead of using the Babel plugin.
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+The route names follow the workflows in the repository PRD and Stitch mockups. Configure the production host to serve `index.html` for frontend routes so direct links and refreshes work.
