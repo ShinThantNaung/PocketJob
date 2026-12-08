@@ -1,5 +1,8 @@
 import 'dotenv/config';
 import app from './app.js';
+import { getJwtKey } from './modules/auth/auth.tokens.js';
+
+getJwtKey();
 
 const port = Number(process.env.PORT ?? 3000);
 

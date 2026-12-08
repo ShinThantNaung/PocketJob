@@ -1,5 +1,6 @@
 import { STATUS_CODES } from 'node:http';
 import { HttpException } from './http-exception.js';
+import { RequestValidationError } from './validate-request.js';
 
 export function httpErrorHandler(error, _req, res, next) {
   if (res.headersSent) {
@@ -19,5 +20,9 @@ export function httpErrorHandler(error, _req, res, next) {
       : STATUS_CODES[status] ?? 'Request failed';
   }
 
-  res.set('Cache-Control', 'no-store').status(status).json({ error: message });
+  const body = { error: message };
+  if (error instanceof RequestValidationError) {
+    body.issues = error.issues;
+  }
+  res.set('Cache-Control', 'no-store').status(status).json(body);
 }

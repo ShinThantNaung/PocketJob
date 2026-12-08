@@ -51,16 +51,19 @@ enum ReportAction {
 // --------------------
 
 model User {
-  id           String   @id @default(cuid())
-  name         String
-  email        String   @unique
-  passwordHash String   @map("password_hash")
-  role         UserRole @default(FINDER)
+  id              String   @id @default(cuid())
+  name            String
+  email           String   @unique
+  passwordHash    String   @map("password_hash")
+  passwordVersion Int      @default(0) @map("password_version")
+  role            UserRole @default(FINDER)
 
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
 
-  profile UserProfile?
+  profile       UserProfile?
+  authSessions  AuthSession[]
+  passwordReset PasswordReset?
 
   jobPosts      JobPost[]
   applications  JobApplication[]
@@ -76,6 +79,26 @@ model User {
   reportReviews ReportReview[]
 
   @@map("users")
+}
+
+model AuthSession {
+  id        String   @id @db.Char(36)
+  userId    String   @map("user_id")
+  expiresAt DateTime @map("expires_at")
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, expiresAt])
+  @@map("auth_sessions")
+}
+
+model PasswordReset {
+  userId          String   @id @map("user_id")
+  tokenHash       String   @unique @db.Char(64) @map("token_hash")
+  passwordVersion Int      @map("password_version")
+  expiresAt       DateTime @map("expires_at")
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("password_resets")
 }
 
 // --------------------
