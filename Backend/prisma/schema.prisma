@@ -1,0 +1,263 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+// --------------------
+// ENUMS
+// --------------------
+
+enum UserRole {
+  RECRUITER
+  FINDER
+  ADMIN
+}
+
+enum JobPostStatus {
+  RECRUITING
+  FULL
+  DELETED
+}
+
+enum ApplicationStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
+}
+
+enum ReportStatus {
+  PENDING
+  REVIEWED
+  DISMISSED
+}
+
+enum ReportAction {
+  NO_ACTION
+  DELETE_POST
+  OTHER
+}
+
+// --------------------
+// USERS
+// --------------------
+
+model User {
+  id           String   @id @default(cuid())
+  name         String
+  email        String   @unique
+  passwordHash String   @map("password_hash")
+  role         UserRole @default(FINDER)
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  profile UserProfile?
+
+  jobPosts      JobPost[]
+  applications  JobApplication[]
+  notifications Notification[]
+
+  // Reports submitted by this user
+  submittedReports Report[] @relation("ReportReporter")
+
+  // Reports where this user is the reported user
+  receivedReports Report[] @relation("ReportedUser")
+
+  // Reviews performed by this user as an admin
+  reportReviews ReportReview[]
+
+  @@map("users")
+}
+
+// --------------------
+// USER PROFILES
+// --------------------
+
+model UserProfile {
+  id     String @id @default(cuid())
+  userId String @unique @map("user_id")
+
+  age             Int?
+  phone           String?
+  gender          String?
+  bio             String?
+  avatar          String?
+  availableToHire Boolean @default(false) @map("available_to_hire")
+
+  // Current CV information
+  cvPath String? @map("cv_path")
+  cvType String? @map("cv_type")
+
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("user_profiles")
+}
+
+// --------------------
+// JOB POSTS
+// --------------------
+
+model JobPost {
+  id          String @id @default(cuid())
+  recruiterId String @map("recruiter_id")
+
+  title       String
+  description String @db.Text
+  location    String
+  contact     String
+
+  wage     Decimal? @db.Decimal(10, 2)
+  wageUnit String?  @map("wage_unit")
+
+  vacancyCount Int @default(1) @map("vacancy_count")
+
+  status JobPostStatus @default(RECRUITING)
+
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @updatedAt @map("updated_at")
+  deletedAt DateTime? @map("deleted_at")
+
+  recruiter User @relation(fields: [recruiterId], references: [id], onDelete: Restrict)
+
+  schedules    JobPostSchedule[]
+  applications JobApplication[]
+  reports      Report[]
+
+  @@index([recruiterId])
+  @@index([status])
+  @@index([location])
+  @@map("job_posts")
+}
+
+// --------------------
+// JOB POST SCHEDULES
+// --------------------
+
+model JobPostSchedule {
+  id        String @id @default(cuid())
+  jobPostId String @map("job_post_id")
+
+  // 0 = Sunday, 1 = Monday, ..., 6 = Saturday
+  dayOfWeek Int    @map("day_of_week")
+  startTime String @map("start_time")
+  endTime   String @map("end_time")
+
+  jobPost JobPost @relation(fields: [jobPostId], references: [id], onDelete: Cascade)
+
+  @@index([jobPostId])
+  @@map("job_post_schedules")
+}
+
+// --------------------
+// JOB APPLICATIONS
+// --------------------
+
+model JobApplication {
+  id        String @id @default(cuid())
+  jobPostId String @map("job_post_id")
+  finderId  String @map("finder_id")
+
+  status ApplicationStatus @default(PENDING)
+
+  // CV snapshot at the time of application
+  cvSnapshotPath String? @map("cv_snapshot_path")
+  cvSnapshotName String? @map("cv_snapshot_name")
+  cvSnapshotType String? @map("cv_snapshot_type")
+
+  appliedAt DateTime @default(now()) @map("applied_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  jobPost JobPost @relation(fields: [jobPostId], references: [id], onDelete: Restrict)
+  finder  User    @relation(fields: [finderId], references: [id], onDelete: Restrict)
+
+  // A finder can apply only once to each job post
+  @@unique([jobPostId, finderId])
+  @@index([finderId])
+  @@index([jobPostId, status])
+  @@map("job_applications")
+}
+
+// --------------------
+// NOTIFICATIONS
+// --------------------
+
+model Notification {
+  id     String @id @default(cuid())
+  userId String @map("user_id")
+
+  type    String
+  title   String
+  message String @db.Text
+
+  isRead    Boolean  @default(false) @map("is_read")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, isRead])
+  @@map("notifications")
+}
+
+// --------------------
+// REPORTS
+// --------------------
+
+model Report {
+  id         String @id @default(cuid())
+  reporterId String @map("reporter_id")
+
+  // A report targets either a user or a job post
+  reportedUserId    String? @map("reported_user_id")
+  reportedJobPostId String? @map("reported_job_post_id")
+
+  reason String @db.Text
+
+  status ReportStatus @default(PENDING)
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  reporter        User     @relation("ReportReporter", fields: [reporterId], references: [id], onDelete: Restrict)
+  reportedUser    User?    @relation("ReportedUser", fields: [reportedUserId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  reportedJobPost JobPost? @relation(fields: [reportedJobPostId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+
+  reviews ReportReview[]
+
+  @@index([reporterId])
+  @@index([status])
+  @@index([reportedUserId])
+  @@index([reportedJobPostId])
+  @@map("reports")
+}
+
+// --------------------
+// REPORT REVIEWS
+// --------------------
+
+model ReportReview {
+  id       String @id @default(cuid())
+  reportId String @map("report_id")
+  adminId  String @map("admin_id")
+
+  adminNote String?      @map("admin_note") @db.Text
+  action    ReportAction @default(NO_ACTION)
+
+  reviewedAt DateTime @default(now()) @map("reviewed_at")
+
+  report Report @relation(fields: [reportId], references: [id], onDelete: Cascade)
+  admin  User   @relation(fields: [adminId], references: [id], onDelete: Restrict)
+
+  @@index([reportId])
+  @@index([adminId])
+  @@map("report_reviews")
+}
