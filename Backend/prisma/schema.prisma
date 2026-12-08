@@ -62,6 +62,7 @@ model User {
   updatedAt DateTime @updatedAt @map("updated_at")
 
   profile       UserProfile?
+  cvFiles       CvFile[]
   authSessions  AuthSession[]
   passwordReset PasswordReset?
 
@@ -116,7 +117,10 @@ model UserProfile {
   avatar          String?
   availableToHire Boolean @default(false) @map("available_to_hire")
 
-  // Current CV information
+  cvFileId String? @map("cv_file_id")
+  cvFile   CvFile? @relation(fields: [cvFileId], references: [id], onDelete: SetNull)
+
+  // Legacy filesystem metadata used by the CV import script.
   cvPath String? @map("cv_path")
   cvType String? @map("cv_type")
 
@@ -125,6 +129,20 @@ model UserProfile {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@map("user_profiles")
+}
+
+model CvFile {
+  id      String @id @default(cuid())
+  ownerId String @map("owner_id")
+  name    String
+  type    String
+  content Bytes  @db.MediumBlob
+
+  owner        User             @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  profiles     UserProfile[]
+  applications JobApplication[]
+
+  @@map("cv_files")
 }
 
 // --------------------
@@ -194,6 +212,9 @@ model JobApplication {
   status ApplicationStatus @default(PENDING)
 
   // CV snapshot at the time of application
+  cvSnapshotFileId String? @map("cv_snapshot_file_id")
+  cvSnapshotFile   CvFile? @relation(fields: [cvSnapshotFileId], references: [id], onDelete: Restrict)
+  // Legacy filesystem metadata used by the CV import script.
   cvSnapshotPath String? @map("cv_snapshot_path")
   cvSnapshotName String? @map("cv_snapshot_name")
   cvSnapshotType String? @map("cv_snapshot_type")

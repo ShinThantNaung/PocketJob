@@ -4,7 +4,7 @@ From `Backend`, run `npm ci`. Set `DATABASE_URL` and `AUTH_JWT_SECRET` in the en
 
 Run `npm run db:migrate`, `npm run db:generate`, and `npm run dev`. Use `npm start` to run without watch mode. The server reads `PORT` from the environment and defaults to 3000.
 
-`GET http://localhost:3000/api/v1/health` returns `{"status":"ok"}` when the Express process is responding. The authentication routes are implemented. Other feature routes check the token and role before returning HTTP 501.
+`GET http://localhost:3000/api/v1/health` returns `{"status":"ok"}` when the Express process is responding. Authentication and profile routes are implemented.
 
 ## Authentication
 
@@ -23,6 +23,27 @@ Auth routes use `/api/v1/auth`. Send request bodies as JSON and authenticate pro
 Access tokens expire after 15 minutes. Protected routes verify the JWT and look up the active session and current role in MySQL. The session endpoint and sign-in return the account ID, name, email, and role.
 
 Set `AUTH_SMTP_URL`, `AUTH_MAIL_FROM`, and `FRONTEND_URL` to enable password reset delivery. Use a TLS-enabled SMTP service and an HTTPS frontend origin in production. Reset links expire after 15 minutes and use `/reset-password#token=...` so the frontend can send the token to the reset endpoint. The frontend reset form still needs to be implemented. Login, registration, and password endpoints are rate limited per IP per API process.
+
+## Profiles
+
+All routes below use `/api/v1/profiles` and require a finder or recruiter Bearer token.
+
+| Route | Behavior |
+| --- | --- |
+| `GET /me` | Returns `{ profile }` with account details, editable fields, and current CV metadata (null until uploaded). |
+| `PATCH /me` | Accepts a partial JSON object and returns the updated profile. Omitted fields keep their values. |
+| `GET /:userId` | Returns the member's ID, name, role, join date, avatar, and bio. Finders also expose availability, and recruiters expose the count of recruiting posts. Contact details and CVs are private. |
+| `PUT /me/cv` | Upload one multipart file in field `cv`. Returns `{ cv: { name, type } }`. PDF, UTF-8 TXT, and DOCX files up to 16 MB (16,000,000 bytes) are supported. |
+| `GET /me/cv` | Downloads the current CV as an attachment, or returns HTTP 404 if absent. |
+| `DELETE /me/cv` | Removes the current CV and returns HTTP 204. Application snapshots keep their original file. |
+
+Editable fields are `name`, `email`, `age`, `phone`, `gender`, `bio`, `avatar`, and finder-only `availableToHire`. Use JSON null to clear an optional demographic field, bio, or avatar. Gender choices are `female`, `male`, `non-binary`, and `prefer-not`. Finder avatars are `school`, `face`, `coffee`, `menu_book`, and `pets`. Recruiter avatars are `storefront`, `business`, `local_cafe`, and `restaurant`.
+
+Changing the account email invalidates active sessions and pending password resets. Sign in with the new email after a successful change. Duplicate emails return HTTP 409 and roll back the entire edit.
+
+MySQL stores each upload in `cv_files`. A profile points to its current file through `cvFileId`. When creating an application, copy that ID into `cvSnapshotFileId` while holding the finder's user row lock. Replacing or deleting the current CV retains files referenced by applications.
+
+When upgrading an installation with filesystem CVs, stop the old API, run `npm run db:migrate` and `npm run db:generate`, then run `npm run db:import-cvs` before starting the new API. The importer uses the old `CV_STORAGE_DIR` (default `Backend/storage/cvs`), can resume after a failure, and preserves the source files. Configure MySQL's `max_allowed_packet` above the upload limit with room for query and protocol overhead.
 
 ## Module boundaries
 

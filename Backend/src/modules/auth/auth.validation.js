@@ -2,14 +2,14 @@ import { z } from 'zod';
 
 // Keep the address formats accepted by existing PocketJob accounts.
 const emailError = 'A valid email address is required';
-const email = z.string({ error: emailError })
+export const email = z.string({ error: emailError })
   .trim()
   .toLowerCase()
   .max(191, emailError)
   .regex(/^[^\s@<>,;:"()[\]\\]+@[a-z\d-]+(?:\.[a-z\d-]+)+$/i, emailError);
 
 const nameError = 'Name must contain 1 to 191 characters';
-const name = z.string({ error: nameError }).trim().min(1, nameError).max(191, nameError);
+export const name = z.string({ error: nameError }).trim().min(1, nameError).max(191, nameError);
 const roleError = 'Role must be FINDER or RECRUITER';
 const role = z.string({ error: roleError }).trim().toUpperCase()
   .pipe(z.enum(['FINDER', 'RECRUITER'], { error: roleError }));

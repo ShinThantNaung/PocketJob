@@ -4,7 +4,8 @@
     "dev": "node --env-file-if-exists=.env.local --watch src/server.js",
     "start": "node --env-file-if-exists=.env.local src/server.js",
     "db:generate": "prisma generate",
-    "db:migrate": "prisma migrate deploy"
+    "db:migrate": "prisma migrate deploy",
+    "db:import-cvs": "node --env-file-if-exists=.env.local scripts/import-legacy-cvs.js"
   },
   "devDependencies": {
     "prisma": "^7.10.1"
@@ -16,7 +17,9 @@
     "express": "^5.3.0",
     "express-rate-limit": "^8.7.5",
     "jose": "^6.3.1",
+    "multer": "^2.5.0",
     "nodemailer": "^8.0.11",
+    "yauzl": "^3.4.0",
     "zod": "^4.6.7"
   }
 }
