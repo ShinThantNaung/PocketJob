@@ -13,9 +13,13 @@ function invalidVerificationCode() {
 }
 
 function emailClient() {
-  const apiKey = process.env.RESEND_API_KEY;
-  const from = process.env.RESEND_FROM_EMAIL;
-  if (!apiKey || !from) {
+  // RESEND_API was used in the original local setup; keep it working while
+  // preferring Resend's conventional RESEND_API_KEY name.
+  const apiKey = process.env.RESEND_API_KEY || process.env.RESEND_API;
+  // Resend permits its onboarding sender for development. Configure a
+  // verified domain sender before sending to arbitrary production addresses.
+  const from = process.env.RESEND_FROM_EMAIL || 'PocketJob <onboarding@resend.dev>';
+  if (!apiKey) {
     throw new HttpException(503, 'Email verification is unavailable');
   }
 

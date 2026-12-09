@@ -17,12 +17,12 @@ function Workmark() {
   )
 }
 
-function PasswordField({ id, label = 'Password', placeholder = 'Enter your password', autoComplete = 'current-password' }) {
+function PasswordField({ id, label = 'Password', placeholder = 'Enter your password', autoComplete = 'current-password', showLabel = true }) {
   const [visible, setVisible] = useState(false)
 
   return (
     <div className="auth-field">
-      <label htmlFor={id}>{label}</label>
+      {showLabel && <label htmlFor={id}>{label}</label>}
       <div className="auth-password-input">
         <input id={id} name={id} type={visible ? 'text' : 'password'} minLength="8" required autoComplete={autoComplete} placeholder={placeholder} />
         <button className="auth-password-toggle" type="button" aria-label={`${visible ? 'Hide' : 'Show'} ${label.toLowerCase()}`} aria-pressed={visible} onClick={() => setVisible((value) => !value)}>
@@ -46,14 +46,14 @@ function SignIn({ onSubmit }) {
     <div className="auth-heading"><h1 id="auth-title">Welcome back</h1><p>Sign in with your email and password to access PocketJob.</p></div>
     <form className="auth-form" onSubmit={onSubmit}>
       <div className="auth-field"><label htmlFor="login-email">Email address</label><input id="login-email" name="email" type="email" autoComplete="email" required placeholder={EMAIL_PLACEHOLDER} /></div>
-      <div className="auth-field"><div className="auth-label-row"><label htmlFor="login-password">Password</label><Link to="/forgot-password">Forgot password?</Link></div><PasswordField id="login-password" /></div>
+      <div className="auth-field"><div className="auth-label-row"><span>Password</span><Link to="/forgot-password">Forgot password?</Link></div><PasswordField id="login-password" showLabel={false} /></div>
       <FormButton>Sign in to PocketJob</FormButton>
     </form>
     <aside className="auth-demo" aria-label="Demo accounts">
       <strong>Demo access</strong>
       <span><b>Finder:</b> finder@pocketjob.demo</span>
       <span><b>Recruiter:</b> recruiter@pocketjob.demo</span>
-      <small>Use any password with at least 8 characters.</small>
+      <small>Demo password: PocketJobDemo123!</small>
     </aside>
     <p className="auth-switch">New to PocketJob? <Link to="/register">Create an account</Link></p>
   </>
@@ -74,6 +74,21 @@ function Register({ onSubmit }) {
       <FormButton>Create PocketJob account</FormButton>
     </form>
     <p className="auth-switch">Already have an account? <Link to="/login">Sign in</Link></p>
+    <p className="auth-switch">Already registered? <Link to="/verify-email">Verify your email</Link></p>
+  </>
+}
+
+function VerifyEmail({ onSubmit, onResend, email }) {
+  const [address, setAddress] = useState(email ?? '')
+  return <>
+    <div className="auth-heading auth-heading--with-icon"><span className="auth-heading-icon"><MaterialIcon name="mark_email_read" /></span><h1 id="auth-title">Verify your email</h1><p>Enter the six-digit code we sent to finish creating your PocketJob account.</p></div>
+    <form className="auth-form" onSubmit={onSubmit}>
+      <div className="auth-field"><label htmlFor="verification-email">Email address</label><input id="verification-email" name="email" type="email" autoComplete="email" required value={address} onChange={(event) => setAddress(event.target.value)} placeholder={EMAIL_PLACEHOLDER} /></div>
+      <div className="auth-field"><label htmlFor="verification-code">Verification code</label><input id="verification-code" name="code" type="text" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength="6" required placeholder="123456" /></div>
+      <FormButton>Verify email</FormButton>
+    </form>
+    <p className="auth-switch">Did not receive a code? <button type="button" className="auth-link-button" onClick={() => onResend(address)}>Resend code</button></p>
+    <p className="auth-back"><Link to="/login"><MaterialIcon name="arrow_back" />Back to sign in</Link></p>
   </>
 }
 
@@ -107,6 +122,17 @@ export default function AuthPage({ onSignIn, onRegister }) {
   const isForgot = pathname === '/forgot-password'
   const isReset = pathname === '/reset-password'
   const isChange = pathname === '/change-password'
+  const isVerify = pathname === '/verify-email'
+
+  async function resendVerification(email) {
+    setNotice(null)
+    try {
+      const response = await api.resendEmailVerification(email)
+      setNotice({ type: 'success', message: response.message })
+    } catch (error) {
+      setNotice({ type: 'error', message: error.message ?? 'Unable to resend the verification code.' })
+    }
+  }
 
   async function submit(event) {
     event.preventDefault()
@@ -124,7 +150,11 @@ export default function AuthPage({ onSignIn, onRegister }) {
       if (isRegister) {
         const role = form.querySelector('input[type="radio"]:checked')?.value
         await onRegister?.({ name: form.elements.name.value, email: form.elements.email.value, password: form.elements['register-password'].value, role })
-        setNotice({ type: 'success', message: 'Your account was created. You can now sign in.' })
+        navigate('/verify-email', { state: { email: form.elements.email.value } })
+        setNotice({ type: 'success', message: 'Your account was created. Enter the verification code we sent you.' })
+      } else if (isVerify) {
+        await api.verifyEmail(form.elements.email.value, form.elements.code.value)
+        navigate('/login', { state: { emailVerified: true } })
       } else if (isForgot) {
         const response = await api.forgotPassword(form.elements.email.value)
         setNotice({ type: 'success', message: response.message })
@@ -149,9 +179,10 @@ export default function AuthPage({ onSignIn, onRegister }) {
   return <div className="auth-page">
     <header className="auth-brand"><Link to="/login" aria-label="PocketJob home"><Workmark /><span>PocketJob</span></Link></header>
     <main className="auth-main"><section className="auth-card" aria-labelledby="auth-title">
-      {isRegister ? <Register onSubmit={submit} /> : isForgot ? <ForgotPassword onSubmit={submit} /> : (isReset || isChange) ? <NewPassword changePassword={isChange} onSubmit={submit} /> : <SignIn onSubmit={submit} />}
+      {isRegister ? <Register onSubmit={submit} /> : isVerify ? <VerifyEmail onSubmit={submit} onResend={resendVerification} email={locationState?.email} /> : isForgot ? <ForgotPassword onSubmit={submit} /> : (isReset || isChange) ? <NewPassword changePassword={isChange} onSubmit={submit} /> : <SignIn onSubmit={submit} />}
       {notice && <Notice type={notice.type}>{notice.message}</Notice>}
       {!notice && pathname === '/login' && locationState?.emailChanged && <Notice type="success">Email updated. Sign in with your new address.</Notice>}
+      {!notice && pathname === '/login' && locationState?.emailVerified && <Notice type="success">Email verified. You can now sign in.</Notice>}
     </section></main>
     <footer className="auth-footer"><p>{isForgot || isReset ? 'Need help? Contact your campus or local PocketJob administrator.' : 'PocketJob connects part-time job finders and local recruiters. Sign in required to browse posts.'}</p></footer>
   </div>

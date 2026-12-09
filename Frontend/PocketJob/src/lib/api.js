@@ -20,6 +20,8 @@ async function request(path, { method = 'GET', token, body, download = false } =
 export const api = {
   login: (credentials) => request('/auth/login', { method: 'POST', body: credentials }),
   register: (account) => request('/auth/register', { method: 'POST', body: account }),
+  verifyEmail: (email, code) => request('/auth/email-verification/verify', { method: 'POST', body: { email, code } }),
+  resendEmailVerification: (email) => request('/auth/email-verification/resend', { method: 'POST', body: { email } }),
   logout: (token) => request('/auth/logout', { method: 'POST', token }),
   getSession: (token) => request('/auth/session', { token }),
   forgotPassword: (email) => request('/auth/password/forgot', { method: 'POST', body: { email } }),

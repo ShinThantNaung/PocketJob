@@ -14,6 +14,9 @@ export default function AppLayout({ session, onSignOut }) {
   const initials = session?.name?.split(' ').map((part) => part[0]).join('').slice(0, 2) ?? 'PJ'
 
   async function logOut() {
+    const confirmed = window.confirm('Are you sure you want to log out of PocketJob?')
+    if (!confirmed) return
+
     try {
       await onSignOut?.()
     } finally {

@@ -21,6 +21,7 @@ export default function AppRoutes({ session, onSignIn, onRegister, onSignOut }) 
 
       <Route path="login" element={<AuthPage onSignIn={onSignIn} onRegister={onRegister} />} />
       <Route path="register" element={<AuthPage onSignIn={onSignIn} onRegister={onRegister} />} />
+      <Route path="verify-email" element={<AuthPage onSignIn={onSignIn} onRegister={onRegister} />} />
       <Route path="forgot-password" element={<AuthPage onSignIn={onSignIn} onRegister={onRegister} />} />
       <Route path="reset-password" element={<AuthPage onSignIn={onSignIn} onRegister={onRegister} />} />
 

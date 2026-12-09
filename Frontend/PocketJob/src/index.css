@@ -231,11 +231,14 @@ button:disabled {
 
 .auth-label-row a,
 .auth-switch a,
-.auth-back a { color: #0037b0; font-weight: 600; text-decoration: none; }
+.auth-back a,
+.auth-link-button { color: #0037b0; font-weight: 600; text-decoration: none; }
 .auth-label-row a { font-size: 0.75rem; }
 .auth-label-row a:hover,
 .auth-switch a:hover,
-.auth-back a:hover { text-decoration: underline; }
+.auth-back a:hover,
+.auth-link-button:hover { text-decoration: underline; }
+.auth-link-button { padding: 0; border: 0; background: transparent; font: inherit; cursor: pointer; }
 
 .auth-password-input { position: relative; }
 .auth-password-input input { padding-right: 2.8rem; }
