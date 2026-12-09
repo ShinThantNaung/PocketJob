@@ -11,7 +11,7 @@ import ProfilePage from '../modules/profiles/ProfilePage.jsx'
 import Page from '../shared/components/Page.jsx'
 import AppLayout from './AppLayout.jsx'
 
-export default function AppRoutes({ session }) {
+export default function AppRoutes({ session, onSignIn, onSignOut }) {
   const role = session?.role
   const home = role === 'ADMIN' ? '/admin/reports' : '/jobs'
 
@@ -19,17 +19,18 @@ export default function AppRoutes({ session }) {
     <Routes>
       <Route index element={<Navigate to={session ? home : '/login'} replace />} />
 
+      <Route path="login" element={<AuthPage onSignIn={onSignIn} />} />
+      <Route path="register" element={<AuthPage />} />
+      <Route path="forgot-password" element={<AuthPage />} />
+      <Route path="reset-password" element={<AuthPage />} />
+
       <Route element={<AppLayout />}>
-        <Route path="login" element={<AuthPage title="Sign in" />} />
-        <Route path="register" element={<AuthPage title="Create your account" />} />
-        <Route path="forgot-password" element={<AuthPage title="Forgot password" />} />
-        <Route path="reset-password" element={<AuthPage title="Reset your password" />} />
         <Route path="*" element={<Page title="Page not found"><Link to="/">Back to PocketJob</Link></Page>} />
       </Route>
 
       <Route element={<RequireSession session={session} />}>
-        <Route element={<AppLayout role={role} />}>
-          <Route path="change-password" element={<AuthPage title="Change password" showPublicLinks={false} />} />
+        <Route element={<AppLayout session={session} onSignOut={onSignOut} />}>
+          <Route path="change-password" element={<AuthPage />} />
 
           <Route element={<RequireSession session={session} roles={['FINDER', 'RECRUITER']} />}>
             <Route path="jobs" element={<JobFeedPage />} />
