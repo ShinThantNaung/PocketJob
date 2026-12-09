@@ -79,3 +79,14 @@ All application routes require a Bearer token. Finders submit one application pe
 | `GET /job-posts/:jobPostId/applications` | Post owner | Lists applicants with their submitted profile details and CV metadata. |
 | `PATCH /applications/:applicationId/status` | Application's post owner | Sets the status to `PENDING`, `ACCEPTED`, or `REJECTED`. |
 | `GET /applications/:applicationId/cv` | Application's post owner | Downloads the CV snapshot as an attachment. |
+
+## Notifications
+
+Both finders and recruiters can access only their own notifications. Notifications are server-created by feature modules; there is no public endpoint to create or delete them.
+
+| Method and path | Behavior |
+| --- | --- |
+| `GET /notifications` | Returns `{ notifications }`, newest first. Each item has `id`, `type`, `title`, `message`, `isRead`, and `createdAt`. |
+| `GET /notifications/unread-count` | Returns `{ unreadCount }` for the navigation badge. |
+| `PATCH /notifications/read-all` | Marks every unread notification for the current user as read and returns `{ updatedCount }`. |
+| `PATCH /notifications/:notificationId/read` | Marks the current user's notification as read and returns it; another user's ID returns HTTP 404. |
