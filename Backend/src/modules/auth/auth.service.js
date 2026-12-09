@@ -4,7 +4,9 @@ import { getPrisma } from '../../shared/prisma.js';
 import { hashPassword, verifyPassword } from './auth.passwords.js';
 import { accessTokenLifetime, signAccessToken } from './auth.tokens.js';
 
-export const publicUserFields = { id: true, name: true, email: true, role: true };
+export const publicUserFields = {
+  id: true, name: true, email: true, role: true, emailVerifiedAt: true,
+};
 
 export async function register({ name, email, role, password }) {
   const passwordHash = await hashPassword(password);
@@ -31,6 +33,10 @@ export async function login(email, password) {
 
   if (!(await verifyPassword(password, account?.passwordHash)) || !account) {
     throw new HttpException(401, 'Invalid email or password');
+  }
+
+  if (!account.emailVerifiedAt) {
+    throw new HttpException(403, 'Verify your email before signing in');
   }
 
   const { passwordHash: _passwordHash, passwordVersion, ...user } = account;

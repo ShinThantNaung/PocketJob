@@ -26,9 +26,13 @@ function passwordField(field, minimum) {
 const newPassword = passwordField('newPassword', 8);
 const tokenError = 'Invalid or expired password reset token';
 const resetToken = z.string({ error: tokenError }).regex(/^[a-zA-Z0-9_-]{43}$/, tokenError);
+const verificationCodeError = 'Enter the six-digit verification code';
+const verificationCode = z.string({ error: verificationCodeError }).regex(/^\d{6}$/, verificationCodeError);
 
 export const registrationBody = z.object({ name, role, email, password: passwordField('password', 8) });
 export const loginBody = z.object({ email, password: passwordField('password', 1) });
 export const forgotPasswordBody = z.object({ email });
 export const resetPasswordBody = z.object({ newPassword, token: resetToken });
 export const changePasswordBody = z.object({ currentPassword: passwordField('currentPassword', 1), newPassword });
+export const resendEmailVerificationBody = z.object({ email });
+export const verifyEmailVerificationBody = z.object({ email, code: verificationCode });

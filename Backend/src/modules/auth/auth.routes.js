@@ -4,7 +4,14 @@ import { limitAuthRequests, requireSession } from './auth.middleware.js';
 import { queuePasswordReset, resetPassword } from './auth.recovery.js';
 import { changePassword, login, logout, register } from './auth.service.js';
 import {
+  ensureVerificationEmailIsConfigured,
+  resendEmailVerification,
+  sendEmailVerification,
+  verifyEmailVerification,
+} from './auth.verification.js';
+import {
   changePasswordBody, forgotPasswordBody, loginBody, registrationBody, resetPasswordBody,
+  resendEmailVerificationBody, verifyEmailVerificationBody,
 } from './auth.validation.js';
 
 const router = Router();
@@ -15,13 +22,25 @@ router.use((_req, res, next) => {
 });
 
 router.post('/register', limitAuthRequests(), validateRequest({ body: registrationBody }), async (req, res) => {
+  ensureVerificationEmailIsConfigured();
   const user = await register(req.validated.body);
-  res.status(201).json({ user });
+  await sendEmailVerification(user);
+  res.status(201).json({ user, message: 'A six-digit verification code was sent to your email.' });
 });
 
 router.post('/login', limitAuthRequests(), validateRequest({ body: loginBody }), async (req, res) => {
   const { email, password } = req.validated.body;
   res.json(await login(email, password));
+});
+
+router.post('/email-verification/resend', limitAuthRequests(), validateRequest({ body: resendEmailVerificationBody }), async (req, res) => {
+  await resendEmailVerification(req.validated.body.email);
+  res.status(202).json({ message: 'If an unverified account exists, a six-digit verification code was sent.' });
+});
+
+router.post('/email-verification/verify', limitAuthRequests(), validateRequest({ body: verifyEmailVerificationBody }), async (req, res) => {
+  const user = await verifyEmailVerification(req.validated.body);
+  res.json({ user, message: 'Email verified. You can now sign in.' });
 });
 
 router.post('/logout', requireSession, async (req, res) => {
