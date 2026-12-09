@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router'
 import { api, saveDownload } from '../../lib/api.js'
 import { useAuthStore } from '../../stores/authStore.js'
 import Page from '../../shared/components/Page.jsx'
+import ReportAction from '../reports/ReportAction.jsx'
 
 const avatars = {
   FINDER: { school: 'School', face: 'Face', coffee: 'Coffee', menu_book: 'Book', pets: 'Paw' },
@@ -38,6 +39,7 @@ export default function ProfilePage({ isOwnProfile = false }) {
         : <p>{profile.activePostCount} active {profile.activePostCount === 1 ? 'post' : 'posts'}</p>}
       {profile.bio && <p className="module-bio">{profile.bio}</p>}
       <p>Joined {new Date(profile.createdAt).toLocaleDateString(undefined, { month: 'long', year: 'numeric' })}</p>
+      <ReportAction key={userId} label="Report profile" token={token} target={{ reportedUserId: userId }} />
     </section>
   </Page>
 }

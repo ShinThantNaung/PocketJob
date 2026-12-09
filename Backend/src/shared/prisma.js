@@ -21,6 +21,7 @@ export function getPrisma() {
         user: decodeURIComponent(url.username),
         password: decodeURIComponent(url.password),
         database: decodeURIComponent(url.pathname.slice(1)) || undefined,
+        allowPublicKeyRetrieval: ['127.0.0.1', 'localhost', '[::1]'].includes(url.hostname),
       }),
     });
   }
