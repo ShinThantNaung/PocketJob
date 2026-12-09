@@ -1,15 +1,17 @@
 const API_BASE_URL = (import.meta.env.VITE_API_URL ?? 'http://localhost:3000/api/v1').replace(/\/$/, '')
 
-async function request(path, { method = 'GET', token, body } = {}) {
+async function request(path, { method = 'GET', token, body, download = false } = {}) {
+  const multipart = body instanceof FormData
   const response = await fetch(`${API_BASE_URL}${path}`, {
     method,
     headers: {
-      ...(body !== undefined && { 'Content-Type': 'application/json' }),
+      ...(body !== undefined && !multipart && { 'Content-Type': 'application/json' }),
       ...(token && { Authorization: `Bearer ${token}` }),
     },
-    ...(body !== undefined && { body: JSON.stringify(body) }),
+    ...(body !== undefined && { body: multipart ? body : JSON.stringify(body) }),
   })
 
+  if (response.ok && download) return response.blob()
   const payload = response.status === 204 ? null : await response.json().catch(() => null)
   if (!response.ok) throw new Error(payload?.error ?? 'Request failed')
   return payload
@@ -25,7 +27,34 @@ export const api = {
   changePassword: (token, currentPassword, newPassword) => request('/auth/password/change', { method: 'POST', token, body: { currentPassword, newPassword } }),
   getProfile: (token) => request('/profiles/me', { token }),
   updateProfile: (token, profile) => request('/profiles/me', { method: 'PATCH', token, body: profile }),
+  getPublicProfile: (token, id) => request(`/profiles/${id}`, { token }),
+  uploadCv: (token, file) => {
+    const body = new FormData()
+    body.set('cv', file)
+    return request('/profiles/me/cv', { method: 'PUT', token, body })
+  },
+  deleteCv: (token) => request('/profiles/me/cv', { method: 'DELETE', token }),
+  downloadCv: (token) => request('/profiles/me/cv', { token, download: true }),
+  listJobs: (token) => request('/job-posts', { token }),
+  listOwnJobs: (token) => request('/job-posts/mine', { token }),
+  getJob: (token, id) => request(`/job-posts/${id}`, { token }),
+  createJob: (token, body) => request('/job-posts', { method: 'POST', token, body }),
+  updateJob: (token, id, body) => request(`/job-posts/${id}`, { method: 'PATCH', token, body }),
+  deleteJob: (token, id) => request(`/job-posts/${id}`, { method: 'DELETE', token }),
+  apply: (token, id) => request(`/job-posts/${id}/applications`, { method: 'POST', token }),
+  listApplications: (token, id) => request(`/job-posts/${id}/applications`, { token }),
+  updateApplication: (token, id, status) => request(`/applications/${id}/status`, { method: 'PATCH', token, body: { status } }),
+  downloadApplicationCv: (token, id) => request(`/applications/${id}/cv`, { token, download: true }),
   listNotifications: (token) => request('/notifications', { token }),
   markAllNotificationsRead: (token) => request('/notifications/read-all', { method: 'PATCH', token }),
   markNotificationRead: (token, notificationId) => request(`/notifications/${notificationId}/read`, { method: 'PATCH', token }),
+}
+
+export function saveDownload(blob, filename) {
+  const url = URL.createObjectURL(blob)
+  const link = document.createElement('a')
+  link.href = url
+  link.download = filename
+  link.click()
+  setTimeout(() => URL.revokeObjectURL(url), 1000)
 }

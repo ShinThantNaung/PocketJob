@@ -1,16 +1,104 @@
 import { Router } from 'express';
-import { notImplemented } from '../../shared/not-implemented.js';
+import { z } from 'zod';
+import { HttpException } from '../../shared/http-exception.js';
+import { getPrisma } from '../../shared/prisma.js';
+import { validateRequest } from '../../shared/validate-request.js';
 import { requireRole, requireSession } from '../auth/auth.middleware.js';
 
 const router = Router();
 const recruiterOnly = requireRole('RECRUITER');
+const shortText = z.string().trim().min(1).max(191);
+const postParams = z.strictObject({ jobPostId: shortText });
+const time = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/);
+const schedule = z.strictObject({ dayOfWeek: z.number().int().min(0).max(6), startTime: time, endTime: time })
+  .refine(row => row.startTime !== row.endTime, 'Start and end time must differ');
+const postFields = z.strictObject({
+  title: shortText,
+  description: z.string().trim().min(1).max(10000),
+  location: shortText,
+  contact: shortText,
+  wage: z.number().min(0).max(99999999.99).nullable(),
+  wageUnit: shortText.nullable(),
+  vacancyCount: z.number().int().min(1).max(2147483647),
+  schedules: z.array(schedule).min(1).max(42),
+});
+const postUpdate = postFields.extend({ status: z.enum(['RECRUITING', 'FULL']).optional() }).partial()
+  .refine(value => Object.keys(value).length > 0, 'Provide at least one post field');
+const postInclude = {
+  recruiter: { select: { id: true, name: true, profile: { select: { avatar: true } } } },
+  schedules: { orderBy: [{ dayOfWeek: 'asc' }, { startTime: 'asc' }] },
+};
 
 router.use(requireSession, requireRole('FINDER', 'RECRUITER'));
-router.route('/').get(notImplemented).post(recruiterOnly, notImplemented);
-router.get('/mine', recruiterOnly, notImplemented);
+router.use((_req, res, next) => {
+  res.set('Cache-Control', 'no-store');
+  next();
+});
+
+router.get('/', async (_req, res) => {
+  const posts = await getPrisma().jobPost.findMany({
+    where: { status: { not: 'DELETED' } },
+    include: postInclude,
+    orderBy: { createdAt: 'desc' },
+  });
+  res.json({ posts });
+});
+
+router.post('/', recruiterOnly, validateRequest({ body: postFields }), async (req, res) => {
+  const { schedules, ...fields } = req.validated.body;
+  const post = await getPrisma().jobPost.create({
+    data: { ...fields, recruiterId: req.auth.user.id, schedules: { create: schedules } },
+    include: postInclude,
+  });
+  res.status(201).json({ post });
+});
+
+router.get('/mine', recruiterOnly, async (req, res) => {
+  const posts = await getPrisma().jobPost.findMany({
+    where: { recruiterId: req.auth.user.id, status: { not: 'DELETED' } },
+    include: postInclude,
+    orderBy: { createdAt: 'desc' },
+  });
+  res.json({ posts });
+});
+
 router.route('/:jobPostId')
-  .get(notImplemented)
-  .patch(recruiterOnly, notImplemented)
-  .delete(recruiterOnly, notImplemented);
+  .get(validateRequest({ params: postParams }), async (req, res) => {
+    const { id, role } = req.auth.user;
+    const post = await getPrisma().jobPost.findFirst({
+      where: { id: req.validated.params.jobPostId, status: { not: 'DELETED' } },
+      include: {
+        ...postInclude,
+        ...(role === 'FINDER' && { applications: { where: { finderId: id }, select: { id: true, status: true } } }),
+      },
+    });
+    if (!post) throw new HttpException(404, 'Job post not found');
+    res.json({ post });
+  })
+  .patch(recruiterOnly, validateRequest({ params: postParams, body: postUpdate }), async (req, res) => {
+    const { schedules, ...fields } = req.validated.body;
+    const post = await updateOwnedPost(req, {
+      ...fields,
+      ...(schedules && { schedules: { deleteMany: {}, create: schedules } }),
+    });
+    res.json({ post });
+  })
+  .delete(recruiterOnly, validateRequest({ params: postParams }), async (req, res) => {
+    await updateOwnedPost(req, { status: 'DELETED', deletedAt: new Date() });
+    res.status(204).end();
+  });
+
+async function updateOwnedPost(req, data) {
+  try {
+    return await getPrisma().jobPost.update({
+      where: { id: req.validated.params.jobPostId, recruiterId: req.auth.user.id, status: { not: 'DELETED' } },
+      data,
+      include: postInclude,
+    });
+  } catch (error) {
+    if (error.code === 'P2025') throw new HttpException(404, 'Job post not found');
+    throw error;
+  }
+}
 
 export default router;

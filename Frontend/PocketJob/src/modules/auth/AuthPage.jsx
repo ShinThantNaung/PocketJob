@@ -99,7 +99,7 @@ function NewPassword({ changePassword, onSubmit }) {
 }
 
 export default function AuthPage({ onSignIn, onRegister }) {
-  const { pathname } = useLocation()
+  const { pathname, state: locationState } = useLocation()
   const navigate = useNavigate()
   const [notice, setNotice] = useState(null)
   const accessToken = useAuthStore((state) => state.session?.accessToken)
@@ -151,6 +151,7 @@ export default function AuthPage({ onSignIn, onRegister }) {
     <main className="auth-main"><section className="auth-card" aria-labelledby="auth-title">
       {isRegister ? <Register onSubmit={submit} /> : isForgot ? <ForgotPassword onSubmit={submit} /> : (isReset || isChange) ? <NewPassword changePassword={isChange} onSubmit={submit} /> : <SignIn onSubmit={submit} />}
       {notice && <Notice type={notice.type}>{notice.message}</Notice>}
+      {!notice && pathname === '/login' && locationState?.emailChanged && <Notice type="success">Email updated. Sign in with your new address.</Notice>}
     </section></main>
     <footer className="auth-footer"><p>{isForgot || isReset ? 'Need help? Contact your campus or local PocketJob administrator.' : 'PocketJob connects part-time job finders and local recruiters. Sign in required to browse posts.'}</p></footer>
   </div>
