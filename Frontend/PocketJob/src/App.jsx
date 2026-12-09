@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { BrowserRouter } from 'react-router'
 import AppRoutes from './app/AppRoutes.jsx'
 
-export const DEMO_ACCOUNTS = {
+const DEMO_ACCOUNTS = {
   'finder@pocketjob.demo': { role: 'FINDER', name: 'Maya Lin' },
   'recruiter@pocketjob.demo': { role: 'RECRUITER', name: 'Alex Rivera' },
 }

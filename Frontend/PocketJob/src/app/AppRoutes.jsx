@@ -33,7 +33,7 @@ export default function AppRoutes({ session, onSignIn, onSignOut }) {
           <Route path="change-password" element={<AuthPage />} />
 
           <Route element={<RequireSession session={session} roles={['FINDER', 'RECRUITER']} />}>
-            <Route path="jobs" element={<JobFeedPage />} />
+            <Route path="jobs" element={<JobFeedPage role={role} />} />
             <Route path="jobs/:jobPostId" element={<JobPostPage role={role} />} />
             <Route path="profile" element={<ProfilePage isOwnProfile />} />
             <Route path="profiles/:userId" element={<ProfilePage />} />

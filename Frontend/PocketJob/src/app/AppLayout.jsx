@@ -1,5 +1,13 @@
 import { Link, NavLink, Outlet, useNavigate } from 'react-router'
 
+function MaterialIcon({ name }) {
+  return <span className="material-symbols-outlined app-icon" aria-hidden="true">{name}</span>
+}
+
+function Workmark() {
+  return <span className="app-workmark" aria-hidden="true"><MaterialIcon name="work" /></span>
+}
+
 export default function AppLayout({ session, onSignOut }) {
   const navigate = useNavigate()
   const role = session?.role
@@ -14,22 +22,22 @@ export default function AppLayout({ session, onSignOut }) {
     <>
       <header className="app-header">
         <div className="app-header-inner">
-          <Link to="/" className="app-brand"><span aria-hidden="true">▣</span> PocketJob</Link>
+          <Link to="/" className="app-brand"><Workmark />PocketJob</Link>
           {role && (
             <nav aria-label="Main navigation">
               {role === 'ADMIN' ? (
                 <NavLink to="/admin/reports">Reports</NavLink>
               ) : (
                 <>
-                  <NavLink to="/jobs" end>Newsfeed</NavLink>
+                  <NavLink to="/jobs" end><MaterialIcon name="dynamic_feed" />Newsfeed</NavLink>
                   {role === 'RECRUITER' && (
                     <>
-                      <NavLink to="/jobs/new">New hiring post</NavLink>
-                      <NavLink to="/jobs/manage">Post management</NavLink>
+                      <NavLink to="/jobs/manage"><MaterialIcon name="folder_managed" />Post management</NavLink>
+                      <NavLink to="/jobs/new"><MaterialIcon name="add_box" />New Post</NavLink>
                     </>
                   )}
-                  <NavLink to="/notifications">Notifications</NavLink>
-                  <NavLink to="/profile">Profile</NavLink>
+                  <NavLink to="/notifications"><MaterialIcon name="notifications" />Notifications</NavLink>
+                  <NavLink to="/profile"><MaterialIcon name="person" />Profile</NavLink>
                 </>
               )}
             </nav>
@@ -40,7 +48,7 @@ export default function AppLayout({ session, onSignOut }) {
                 <span className="app-avatar" aria-hidden="true">{initials}</span>
                 <span>{session.name}</span>
               </Link>
-              <button className="app-logout" type="button" onClick={logOut}>Log out</button>
+              <button className="app-logout" type="button" onClick={logOut}><MaterialIcon name="logout" />Log out</button>
             </div>
           )}
         </div>

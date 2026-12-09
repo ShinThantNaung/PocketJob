@@ -3,12 +3,14 @@ import { Link, useLocation, useNavigate } from 'react-router'
 
 const EMAIL_PLACEHOLDER = 'maya.lin@university.edu'
 
+function MaterialIcon({ name }) {
+  return <span className="material-symbols-outlined" aria-hidden="true">{name}</span>
+}
+
 function Workmark() {
   return (
     <span className="auth-workmark" aria-hidden="true">
-      <svg viewBox="0 0 24 24" focusable="false">
-        <path d="M9 5V3h6v2h4a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-4v2H9v-2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h4Zm0 2H5v10h14V7h-4v1H9V7Zm2-2v1h2V5h-2Z" />
-      </svg>
+      <MaterialIcon name="work" />
     </span>
   )
 }
@@ -22,9 +24,7 @@ function PasswordField({ id, label = 'Password', placeholder = 'Enter your passw
       <div className="auth-password-input">
         <input id={id} name={id} type={visible ? 'text' : 'password'} minLength="8" required autoComplete={autoComplete} placeholder={placeholder} />
         <button className="auth-password-toggle" type="button" aria-label={`${visible ? 'Hide' : 'Show'} ${label.toLowerCase()}`} aria-pressed={visible} onClick={() => setVisible((value) => !value)}>
-          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-            {visible ? <path d="M12 5c-5.45 0-9.27 4.34-10.52 6.03a1.66 1.66 0 0 0 0 1.94C2.73 14.66 6.55 19 12 19s9.27-4.34 10.52-6.03a1.66 1.66 0 0 0 0-1.94C21.27 9.34 17.45 5 12 5Zm0 11.5a4.5 4.5 0 1 1 0-9 4.5 4.5 0 0 1 0 9Zm0-2a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z" /> : <path d="m4.2 3 16.8 16.8-1.4 1.4-3.04-3.04A10.92 10.92 0 0 1 12 19C6.55 19 2.73 14.66 1.48 12.97a1.66 1.66 0 0 1 0-1.94A17.3 17.3 0 0 1 5.17 7.1L2.8 4.4 4.2 3Zm5.17 8.02 3.61 3.61a2.5 2.5 0 0 1-3.61-3.61ZM12 5c5.45 0 9.27 4.34 10.52 6.03.42.57.42 1.37 0 1.94a17.2 17.2 0 0 1-3.42 3.55l-1.43-1.43A15.1 15.1 0 0 0 20.5 12C19.32 10.43 16.12 7 12 7c-.67 0-1.31.09-1.92.24L8.43 5.59C9.57 5.2 10.76 5 12 5Zm0 2.5a4.5 4.5 0 0 1 4.49 4.2l-2.04-2.04a2.5 2.5 0 0 0-3.79-.11L9.02 7.91c.85-.27 1.78-.41 2.98-.41Z" />}
-          </svg>
+          <MaterialIcon name={visible ? 'visibility' : 'visibility_off'} />
         </button>
       </div>
     </div>
@@ -32,7 +32,7 @@ function PasswordField({ id, label = 'Password', placeholder = 'Enter your passw
 }
 
 function Notice({ children, type = 'info' }) {
-  return <div className={`auth-notice auth-notice--${type}`} role="status" aria-live="polite"><span aria-hidden="true">{type === 'success' ? '✓' : 'i'}</span><p>{children}</p></div>
+  return <div className={`auth-notice auth-notice--${type}`} role="status" aria-live="polite"><span><MaterialIcon name={type === 'success' ? 'check_circle' : 'info'} /></span><p>{children}</p></div>
 }
 
 function FormButton({ children }) {
@@ -77,22 +77,22 @@ function Register({ onSubmit }) {
 
 function ForgotPassword({ onSubmit }) {
   return <>
-    <div className="auth-heading auth-heading--with-icon"><span className="auth-heading-icon" aria-hidden="true">↻</span><h1 id="auth-title">Reset your password</h1><p>Enter the email address linked to your PocketJob account and we will send a password reset link.</p></div>
+    <div className="auth-heading auth-heading--with-icon"><span className="auth-heading-icon"><MaterialIcon name="lock_reset" /></span><h1 id="auth-title">Reset your password</h1><p>Enter the email address linked to your PocketJob account and we will send a password reset link.</p></div>
     <form className="auth-form" onSubmit={onSubmit}><div className="auth-field"><label htmlFor="reset-email">Email address</label><input id="reset-email" name="email" type="email" autoComplete="email" required placeholder={EMAIL_PLACEHOLDER} /></div><FormButton>Send reset link</FormButton></form>
-    <p className="auth-back"><Link to="/login">← Back to sign in</Link></p>
+    <p className="auth-back"><Link to="/login"><MaterialIcon name="arrow_back" />Back to sign in</Link></p>
   </>
 }
 
 function NewPassword({ changePassword, onSubmit }) {
   return <>
-    <div className="auth-heading auth-heading--with-icon"><span className="auth-heading-icon" aria-hidden="true">⌁</span><h1 id="auth-title">{changePassword ? 'Change your password' : 'Choose a new password'}</h1><p>{changePassword ? 'Use a strong password that you do not use elsewhere.' : 'Your new password must be at least 8 characters long.'}</p></div>
+    <div className="auth-heading auth-heading--with-icon"><span className="auth-heading-icon"><MaterialIcon name="key" /></span><h1 id="auth-title">{changePassword ? 'Change your password' : 'Choose a new password'}</h1><p>{changePassword ? 'Use a strong password that you do not use elsewhere.' : 'Your new password must be at least 8 characters long.'}</p></div>
     <form className="auth-form" onSubmit={onSubmit}>
       {changePassword && <PasswordField id="current-password" label="Current password" />}
       <PasswordField id="new-password" label="New password" placeholder="At least 8 characters" autoComplete="new-password" />
       <PasswordField id="confirm-password" label="Confirm new password" placeholder="Repeat your new password" autoComplete="new-password" />
       <FormButton>{changePassword ? 'Update password' : 'Reset password'}</FormButton>
     </form>
-    {!changePassword && <p className="auth-back"><Link to="/login">← Back to sign in</Link></p>}
+    {!changePassword && <p className="auth-back"><Link to="/login"><MaterialIcon name="arrow_back" />Back to sign in</Link></p>}
   </>
 }
 
