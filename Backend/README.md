@@ -68,3 +68,14 @@ Use `validateRequest({ body, params, query })` from `src/shared/validate-request
 Import `HttpException` from `src/shared/http-exception.js` and throw it from a route or service for an expected failure. For example, `throw new HttpException(409, 'You already applied to this job')` sends HTTP 409 with `{"error":"You already applied to this job"}`. The message is visible to API callers. Omit it to use the standard status message.
 
 The shared handler runs after the routes and handles synchronous throws and rejected Express route handlers. Unexpected exceptions return a generic HTTP 500 response.
+
+## Applications
+
+All application routes require a Bearer token. Finders submit one application per recruiting post; the application records the finder's current CV file as a snapshot, so later CV changes do not affect the recruiter's copy. A CV is optional, but a recruiter receives HTTP 404 from the CV endpoint when none was submitted.
+
+| Method and path | Role | Behavior |
+| --- | --- | --- |
+| `POST /job-posts/:jobPostId/applications` | Finder | Creates an application for a recruiting post and returns HTTP 201. Duplicate applications and closed, full, or deleted posts return HTTP 409. |
+| `GET /job-posts/:jobPostId/applications` | Post owner | Lists applicants with their submitted profile details and CV metadata. |
+| `PATCH /applications/:applicationId/status` | Application's post owner | Sets the status to `PENDING`, `ACCEPTED`, or `REJECTED`. |
+| `GET /applications/:applicationId/cv` | Application's post owner | Downloads the CV snapshot as an attachment. |
