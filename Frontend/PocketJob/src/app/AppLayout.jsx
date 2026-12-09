@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Link, NavLink, Outlet, useNavigate } from 'react-router'
 
 function MaterialIcon({ name }) {
@@ -10,16 +11,18 @@ function Workmark() {
 
 export default function AppLayout({ session, onSignOut }) {
   const navigate = useNavigate()
+  const [isLogoutDialogOpen, setIsLogoutDialogOpen] = useState(false)
+  const [isLoggingOut, setIsLoggingOut] = useState(false)
   const role = session?.role
   const initials = session?.name?.split(' ').map((part) => part[0]).join('').slice(0, 2) ?? 'PJ'
 
-  async function logOut() {
-    const confirmed = window.confirm('Are you sure you want to log out of PocketJob?')
-    if (!confirmed) return
-
+  async function confirmLogOut() {
+    setIsLoggingOut(true)
     try {
       await onSignOut?.()
     } finally {
+      setIsLogoutDialogOpen(false)
+      setIsLoggingOut(false)
       navigate('/login', { replace: true })
     }
   }
@@ -54,7 +57,7 @@ export default function AppLayout({ session, onSignOut }) {
                 <span className="app-avatar" aria-hidden="true">{initials}</span>
                 <span>{session.name}</span>
               </Link>
-              <button className="app-logout" type="button" onClick={logOut}><MaterialIcon name="logout" />Log out</button>
+              <button className="app-logout" type="button" onClick={() => setIsLogoutDialogOpen(true)}><MaterialIcon name="logout" />Log out</button>
             </div>
           )}
         </div>
@@ -62,6 +65,17 @@ export default function AppLayout({ session, onSignOut }) {
       <main className="app-main">
         <Outlet />
       </main>
+      {isLogoutDialogOpen && <div className="logout-dialog-backdrop" role="presentation">
+        <section className="logout-dialog" role="dialog" aria-modal="true" aria-labelledby="logout-dialog-title" aria-describedby="logout-dialog-description">
+          <span className="material-symbols-outlined logout-dialog-icon" aria-hidden="true">logout</span>
+          <h2 id="logout-dialog-title">Log out of PocketJob?</h2>
+          <p id="logout-dialog-description">You will need to sign in again to access your account.</p>
+          <div className="logout-dialog-actions">
+            <button type="button" className="button-secondary" disabled={isLoggingOut} onClick={() => setIsLogoutDialogOpen(false)}>Cancel</button>
+            <button type="button" className="app-logout" disabled={isLoggingOut} onClick={confirmLogOut}>{isLoggingOut ? 'Logging out…' : 'Log out'}</button>
+          </div>
+        </section>
+      </div>}
     </>
   )
 }

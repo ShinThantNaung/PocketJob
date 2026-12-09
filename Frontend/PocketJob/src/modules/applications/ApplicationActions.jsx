@@ -64,11 +64,15 @@ export function ReviewActions({ application, token, onReview }) {
       setState({ error: error.message })
     }
   }
-  function review(status) {
-    run(async () => {
+  async function review(status) {
+    setState({ busy: true })
+    try {
       const result = await api.updateApplication(token, application.id, status)
       onReview(result.application)
-    })
+      setState({ notice: `Applicant ${status === 'ACCEPTED' ? 'Accepted' : 'Rejected'}`, status })
+    } catch (error) {
+      setState({ error: error.message })
+    }
   }
 
   return <>
@@ -82,6 +86,7 @@ export function ReviewActions({ application, token, onReview }) {
     </div>
     {preview?.blob && <PdfPreview blob={preview.blob} />}
     {preview?.text !== undefined && <pre className="cv-preview">{preview.text}</pre>}
+    {state.notice && <p className="application-review-notice" data-status={state.status} role="status" aria-live="polite">{state.notice}</p>}
     {state.error && <p className="api-error" role="alert">{state.error}</p>}
   </>
 }

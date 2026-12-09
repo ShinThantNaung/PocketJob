@@ -453,6 +453,40 @@ button:disabled {
 }
 
 .app-logout:hover { background: #ffdad6; }
+.application-review-notice {
+  display: inline-flex;
+  margin: 0.75rem 0 0;
+  padding: 0.45rem 0.65rem;
+  border: 1px solid #86efac;
+  border-radius: 0.5rem;
+  color: #14532d;
+  background: #f0fdf4;
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+.application-review-notice[data-status="REJECTED"] { border-color: #e7bcb8; color: #93000a; background: #ffdad6; }
+
+.logout-dialog-backdrop {
+  position: fixed;
+  z-index: 30;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 1.5rem;
+  background: rgb(26 27 35 / 45%);
+}
+.logout-dialog {
+  width: min(100%, 25rem);
+  padding: 1.5rem;
+  border: 1px solid #c4c5d7;
+  border-radius: 0.75rem;
+  background: #fff;
+  box-shadow: 0 1.25rem 3rem rgb(26 27 35 / 22%);
+}
+.logout-dialog-icon { display: grid; width: 2.5rem; height: 2.5rem; place-items: center; border-radius: 50%; color: #93000a; background: #ffdad6; }
+.logout-dialog h2 { margin: 1rem 0 0; font-family: Outfit, sans-serif; font-size: 1.25rem; }
+.logout-dialog p { margin: 0.4rem 0 0; color: #434655; font-size: 0.875rem; }
+.logout-dialog-actions { display: flex; justify-content: flex-end; gap: 0.75rem; margin-top: 1.5rem; }
 .app-main { padding-block: 2rem 3rem; }
 
 .dashboard { display: grid; gap: 1.5rem; }
