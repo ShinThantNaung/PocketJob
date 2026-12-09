@@ -13,9 +13,12 @@ export default function AppLayout({ session, onSignOut }) {
   const role = session?.role
   const initials = session?.name?.split(' ').map((part) => part[0]).join('').slice(0, 2) ?? 'PJ'
 
-  function logOut() {
-    onSignOut?.()
-    navigate('/login', { replace: true })
+  async function logOut() {
+    try {
+      await onSignOut?.()
+    } finally {
+      navigate('/login', { replace: true })
+    }
   }
 
   return (

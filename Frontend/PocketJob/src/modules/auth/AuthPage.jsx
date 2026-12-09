@@ -1,5 +1,7 @@
 import { useId, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
+import { api } from '../../lib/api.js'
+import { useAuthStore } from '../../stores/authStore.js'
 
 const EMAIL_PLACEHOLDER = 'maya.lin@university.edu'
 
@@ -96,16 +98,17 @@ function NewPassword({ changePassword, onSubmit }) {
   </>
 }
 
-export default function AuthPage({ onSignIn }) {
+export default function AuthPage({ onSignIn, onRegister }) {
   const { pathname } = useLocation()
   const navigate = useNavigate()
   const [notice, setNotice] = useState(null)
+  const accessToken = useAuthStore((state) => state.session?.accessToken)
   const isRegister = pathname === '/register'
   const isForgot = pathname === '/forgot-password'
   const isReset = pathname === '/reset-password'
   const isChange = pathname === '/change-password'
 
-  function submit(event) {
+  async function submit(event) {
     event.preventDefault()
     const form = event.currentTarget
     if (isReset || isChange) {
@@ -116,25 +119,31 @@ export default function AuthPage({ onSignIn }) {
         return
       }
     }
-    if (!isRegister && !isForgot && !isReset && !isChange) {
-      const session = onSignIn?.(form.elements.email.value)
-      if (session) {
+    setNotice(null)
+    try {
+      if (isRegister) {
+        const role = form.querySelector('input[type="radio"]:checked')?.value
+        await onRegister?.({ name: form.elements.name.value, email: form.elements.email.value, password: form.elements['register-password'].value, role })
+        setNotice({ type: 'success', message: 'Your account was created. You can now sign in.' })
+      } else if (isForgot) {
+        const response = await api.forgotPassword(form.elements.email.value)
+        setNotice({ type: 'success', message: response.message })
+      } else if (isReset) {
+        const token = new URLSearchParams(window.location.search).get('token')
+        if (!token) throw new Error('A valid password reset token is required')
+        await api.resetPassword(token, form.elements['new-password'].value)
+        setNotice({ type: 'success', message: 'Your password was reset. You can now sign in.' })
+      } else if (isChange) {
+        if (!accessToken) throw new Error('Your session has expired. Please sign in again.')
+        await api.changePassword(accessToken, form.elements['current-password'].value, form.elements['new-password'].value)
+        setNotice({ type: 'success', message: 'Your password was updated.' })
+      } else {
+        await onSignIn?.(form.elements.email.value, form.elements['login-password'].value)
         navigate('/jobs', { replace: true })
-        return
       }
-      setNotice({ type: 'error', message: 'Use one of the demo email addresses shown below while the authentication API is unavailable.' })
-      return
+    } catch (error) {
+      setNotice({ type: 'error', message: error.message ?? 'Unable to complete that request.' })
     }
-
-    const messages = {
-      login: 'Sign-in is ready to connect once the authentication API is available.',
-      register: 'Your account details are ready. Registration will be enabled when the authentication API is connected.',
-      forgot: 'Your reset request is ready. Email delivery will be enabled when the authentication API is connected.',
-      reset: 'Your new password is valid. Reset submission will be enabled when the authentication API is connected.',
-      change: 'Your new password is valid. Updating it will be enabled when the authentication API is connected.',
-    }
-    const key = isRegister ? 'register' : isForgot ? 'forgot' : isReset ? 'reset' : isChange ? 'change' : 'login'
-    setNotice({ type: 'info', message: messages[key] })
   }
 
   return <div className="auth-page">

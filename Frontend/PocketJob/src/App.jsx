@@ -1,26 +1,25 @@
-import { useState } from 'react'
+import { useEffect } from 'react'
 import { BrowserRouter } from 'react-router'
 import AppRoutes from './app/AppRoutes.jsx'
+import { useAuthStore } from './stores/authStore.js'
 
-const DEMO_ACCOUNTS = {
-  'finder@pocketjob.demo': { role: 'FINDER', name: 'Maya Lin' },
-  'recruiter@pocketjob.demo': { role: 'RECRUITER', name: 'Alex Rivera' },
-}
+export default function App() {
+  const session = useAuthStore((state) => state.session)
+  const isReady = useAuthStore((state) => state.isReady)
+  const restoreSession = useAuthStore((state) => state.restoreSession)
+  const signIn = useAuthStore((state) => state.signIn)
+  const register = useAuthStore((state) => state.register)
+  const signOut = useAuthStore((state) => state.signOut)
 
-export default function App({ session: initialSession = null }) {
-  const [session, setSession] = useState(initialSession)
+  useEffect(() => {
+    restoreSession()
+  }, [restoreSession])
 
-  function signIn(email) {
-    const account = DEMO_ACCOUNTS[email.trim().toLowerCase()]
-    if (!account) return null
-    const nextSession = { email: email.trim().toLowerCase(), ...account }
-    setSession(nextSession)
-    return nextSession
-  }
+  if (!isReady) return <div className="app-loading">Loading PocketJob…</div>
 
   return (
     <BrowserRouter>
-      <AppRoutes session={session} onSignIn={signIn} onSignOut={() => setSession(null)} />
+      <AppRoutes session={session?.user ?? null} onSignIn={signIn} onRegister={register} onSignOut={signOut} />
     </BrowserRouter>
   )
 }
