@@ -169,7 +169,7 @@ export default function AuthPage({ onSignIn, onRegister }) {
         setNotice({ type: 'success', message: 'Your password was updated.' })
       } else {
         await onSignIn?.(form.elements.email.value, form.elements['login-password'].value)
-        navigate('/jobs', { replace: true })
+        navigate('/', { replace: true })
       }
     } catch (error) {
       setNotice({ type: 'error', message: error.message ?? 'Unable to complete that request.' })

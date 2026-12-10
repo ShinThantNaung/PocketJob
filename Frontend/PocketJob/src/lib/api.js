@@ -50,6 +50,10 @@ export const api = {
   listNotifications: (token) => request('/notifications', { token }),
   markAllNotificationsRead: (token) => request('/notifications/read-all', { method: 'PATCH', token }),
   markNotificationRead: (token, notificationId) => request(`/notifications/${notificationId}/read`, { method: 'PATCH', token }),
+  submitReport: (token, body) => request('/reports', { method: 'POST', token, body }),
+  listReports: (token, page) => request(`/admin/reports?page=${page}`, { token }),
+  getReport: (token, id) => request(`/admin/reports/${id}`, { token }),
+  reviewReport: (token, id, body) => request(`/admin/reports/${id}/reviews`, { method: 'POST', token, body }),
 }
 
 export function saveDownload(blob, filename) {
