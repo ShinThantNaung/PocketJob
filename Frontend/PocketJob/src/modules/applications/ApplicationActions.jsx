@@ -80,7 +80,8 @@ export function ReviewActions({ application, token, onReview }) {
       {canPreview && <button type="button" className="button-secondary" disabled={state.busy} aria-expanded={Boolean(preview)} onClick={togglePreview}>{preview ? 'Hide CV preview' : 'View CV form'}</button>}
       {application.cv && <button type="button" className="button-secondary" disabled={state.busy}
         onClick={() => run(async () => saveDownload(await api.downloadApplicationCv(token, application.id), application.cv.name))}>Download CV</button>}
-      <ReportAction label="Report finder" />
+      <ReportAction key={application.finder.id} label="Report finder" token={token}
+        target={{ reportedUserId: application.finder.id }} />
       <button type="button" className="button-secondary" disabled={state.busy || application.status === 'REJECTED'} onClick={() => review('REJECTED')}>Reject</button>
       <button type="button" className="button-primary" disabled={state.busy || application.status === 'ACCEPTED'} onClick={() => review('ACCEPTED')}>Accept</button>
     </div>

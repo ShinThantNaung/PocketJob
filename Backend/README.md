@@ -80,6 +80,22 @@ All application routes require a Bearer token. Finders submit one application pe
 | `PATCH /applications/:applicationId/status` | Application's post owner | Sets the status to `PENDING`, `ACCEPTED`, or `REJECTED`. |
 | `GET /applications/:applicationId/cv` | Application's post owner | Downloads the CV snapshot as an attachment. |
 
+## Job search and moderation
+
+`GET /api/v1/job-posts` accepts `q` (title, description, or location), `status` (`RECRUITING` or `FULL`), and optional `page` and `limit` query parameters. The existing feed still returns `{ posts }`.
+
+Finders and recruiters can submit `POST /api/v1/reports` with a `reason` and either `reportedJobPostId` or `reportedUserId`. Admins can list and open reports at `/api/v1/admin/reports` and submit `POST /api/v1/admin/reports/:reportId/reviews` with `status`, `action`, and an optional `adminNote`. Use `REVIEWED` with `DELETE_POST` to remove a reported job, `REVIEWED` with `NO_ACTION` to close a reviewed report, or `DISMISSED` with `NO_ACTION` to dismiss it.
+
+To run the integration tests, configure `.env.local` for a local test database and run these commands from `Backend`:
+
+```powershell
+npm run db:migrate -- --config prisma7.config.ts
+npm run db:generate -- --config prisma7.config.ts
+node --env-file=.env.local --test test/modules.test.js
+```
+
+The tests create verified accounts for the relevant roles, sign in through the normal API, and clean up their fixtures.
+
 ## Notifications
 
 Both finders and recruiters can access only their own notifications. Notifications are server-created by feature modules; there is no public endpoint to create or delete them.

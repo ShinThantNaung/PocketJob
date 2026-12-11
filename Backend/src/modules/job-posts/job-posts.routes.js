@@ -24,6 +24,13 @@ const postFields = z.strictObject({
 });
 const postUpdate = postFields.extend({ status: z.enum(['RECRUITING', 'FULL']).optional() }).partial()
   .refine(value => Object.keys(value).length > 0, 'Provide at least one post field');
+const positiveInteger = z.string().regex(/^\d{1,6}$/).transform(Number);
+const postQuery = z.strictObject({
+  q: z.string().trim().max(191).optional(),
+  status: z.enum(['RECRUITING', 'FULL']).optional(),
+  page: positiveInteger.pipe(z.number().int().min(1)).optional(),
+  limit: positiveInteger.pipe(z.number().int().min(1).max(100)).optional(),
+});
 const postInclude = {
   recruiter: { select: { id: true, name: true, profile: { select: { avatar: true } } } },
   schedules: { orderBy: [{ dayOfWeek: 'asc' }, { startTime: 'asc' }] },
@@ -35,11 +42,19 @@ router.use((_req, res, next) => {
   next();
 });
 
-router.get('/', async (_req, res) => {
+router.get('/', validateRequest({ query: postQuery }), async (req, res) => {
+  const { q, status, page, limit } = req.validated.query;
+  const search = q?.replace(/[\\%_]/g, '\\$&');
+  const where = { status: status ?? { not: 'DELETED' } };
+  if (search) {
+    where.OR = ['title', 'description', 'location'].map(field => ({ [field]: { contains: search } }));
+  }
+  const take = limit ?? 20;
   const posts = await getPrisma().jobPost.findMany({
-    where: { status: { not: 'DELETED' } },
+    where,
     include: postInclude,
-    orderBy: { createdAt: 'desc' },
+    orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+    ...(page !== undefined || limit !== undefined ? { take, skip: ((page ?? 1) - 1) * take } : {}),
   });
   res.json({ posts });
 });

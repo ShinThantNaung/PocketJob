@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router'
 import { api } from '../../lib/api.js'
 import { useAuthStore } from '../../stores/authStore.js'
 import { ApplyAction } from '../applications/ApplicationActions.jsx'
+import ReportAction from '../reports/ReportAction.jsx'
 import { formatSchedule, formatWage, postLabels } from './jobPresentation.js'
 
 function MaterialIcon({ name }) {
@@ -37,7 +38,6 @@ export default function JobPostPage({ role }) {
       <header className="job-popup-header">
         <div className="job-popup-meta"><em className="module-stage" data-stage={job.status}>{postLabels[job.status]}</em><span>Posted {new Date(job.createdAt).toLocaleDateString()}</span></div>
         <div className="job-popup-actions">
-          <button type="button" className="job-popup-report" disabled><MaterialIcon name="flag" />Report post</button>
           <button type="button" className="job-popup-close" aria-label="Close job details" onClick={() => navigate('/jobs')}><MaterialIcon name="close" /></button>
         </div>
         <h1 id="job-popup-title">{job.title}</h1>
@@ -59,6 +59,7 @@ export default function JobPostPage({ role }) {
       {isFinder && <section className="job-popup-contact"><MaterialIcon name="mail" /><div><strong>Recruiter contact</strong><span>{job.contact}</span></div></section>}
 
       <footer className="job-popup-footer">
+        <ReportAction key={job.id} label="Report post" token={token} target={{ reportedJobPostId: job.id }} />
         {isFinder && <>
           <p>{job.status === 'FULL' ? 'This post is filled.' : 'Your profile and uploaded CV will be shared with the recruiter.'}</p>
           <ApplyAction key={job.id} post={job} token={token} onApplied={(application) => setResult((current) =>
