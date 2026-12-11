@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, NavLink, Outlet, useNavigate } from 'react-router'
 
 function MaterialIcon({ name }) {
@@ -13,8 +13,15 @@ export default function AppLayout({ session, onSignOut }) {
   const navigate = useNavigate()
   const [isLogoutDialogOpen, setIsLogoutDialogOpen] = useState(false)
   const [isLoggingOut, setIsLoggingOut] = useState(false)
+  const [theme, setTheme] = useState(() => window.localStorage.getItem('pocketjob-theme') === 'light' ? 'light' : 'dark')
   const role = session?.role
   const initials = session?.name?.split(' ').map((part) => part[0]).join('').slice(0, 2) ?? 'PJ'
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'light' ? '#F8F9FC' : '#11131B')
+    window.localStorage.setItem('pocketjob-theme', theme)
+  }, [theme])
 
   async function confirmLogOut() {
     setIsLoggingOut(true)
@@ -53,6 +60,17 @@ export default function AppLayout({ session, onSignOut }) {
           )}
           {session && (
             <div className="app-account">
+              <button
+                className="theme-toggle"
+                type="button"
+                role="switch"
+                aria-label="Dark mode"
+                aria-checked={theme === 'dark'}
+                title={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
+                onClick={() => setTheme((currentTheme) => currentTheme === 'dark' ? 'light' : 'dark')}
+              >
+                <MaterialIcon name={theme === 'dark' ? 'light_mode' : 'dark_mode'} />
+              </button>
               <Link to="/profile" className="app-user" aria-label="Open your profile">
                 <span className="app-avatar" aria-hidden="true">{initials}</span>
                 <span>{session.name}</span>
