@@ -11,7 +11,7 @@ const shortText = z.string().trim().min(1).max(191);
 const postParams = z.strictObject({ jobPostId: shortText });
 const time = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/);
 const schedule = z.strictObject({ dayOfWeek: z.number().int().min(0).max(6), startTime: time, endTime: time })
-  .refine(row => row.startTime !== row.endTime, 'Start and end time must differ');
+  .refine(row => row.endTime > row.startTime, 'End time must be after start time');
 const postFields = z.strictObject({
   title: shortText,
   description: z.string().trim().min(1).max(10000),
@@ -105,10 +105,15 @@ router.route('/:jobPostId')
 
 async function updateOwnedPost(req, data) {
   try {
-    return await getPrisma().jobPost.update({
-      where: { id: req.validated.params.jobPostId, recruiterId: req.auth.user.id, status: { not: 'DELETED' } },
-      data,
-      include: postInclude,
+    return await getPrisma().$transaction(async tx => {
+      const [post] = await tx.$queryRaw`
+        SELECT id FROM job_posts
+        WHERE id = ${req.validated.params.jobPostId}
+          AND recruiter_id = ${req.auth.user.id} AND status <> 'DELETED'
+        FOR UPDATE
+      `;
+      if (!post) throw new HttpException(404, 'Job post not found');
+      return tx.jobPost.update({ where: { id: post.id }, data, include: postInclude });
     });
   } catch (error) {
     if (error.code === 'P2025') throw new HttpException(404, 'Job post not found');

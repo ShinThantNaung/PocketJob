@@ -6,6 +6,7 @@ const notificationFields = {
   type: true,
   title: true,
   message: true,
+  targetPath: true,
   isRead: true,
   createdAt: true,
 };
@@ -15,9 +16,9 @@ const notificationFields = {
  * Notifications are intentionally created server-side; users cannot create them
  * through the public API.
  */
-export function createNotification(userId, { type, title, message }, db = getPrisma()) {
+export function createNotification(userId, { type, title, message, targetPath }, db = getPrisma()) {
   return db.notification.create({
-    data: { userId, type, title, message },
+    data: { userId, type, title, message, targetPath },
     select: notificationFields,
   });
 }

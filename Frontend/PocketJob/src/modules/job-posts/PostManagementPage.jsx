@@ -67,6 +67,12 @@ function ManagedPost({ post, token, onUpdate }) {
     return () => { active = false }
   }, [post.id, token])
 
+  useEffect(() => {
+    if (applications && window.location.hash.startsWith('#application-')) {
+      document.getElementById(window.location.hash.slice(1))?.scrollIntoView({ block: 'center' })
+    }
+  }, [applications])
+
   async function changePost(fields) {
     setState({ busy: true })
     try {
@@ -107,7 +113,7 @@ function ManagedPost({ post, token, onUpdate }) {
       {applications?.length === 0 && <p>No applications yet.</p>}
       {applications?.map((application) => {
         const { finder } = application
-        return <article className="applicant-card" key={application.id}>
+        return <article className="applicant-card" id={`application-${application.id}`} key={application.id}>
           <div className="module-heading">
             <div className="profile-avatar-picker">
               <span className="profile-avatar material-symbols-outlined" aria-hidden="true">{finder.avatar || 'person'}</span>

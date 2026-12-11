@@ -3,12 +3,36 @@ import { getPrisma } from '../../shared/prisma.js';
 import { requireRole, requireSession } from '../auth/auth.middleware.js';
 
 const router = Router();
+const ownReportFields = {
+  id: true, reason: true, status: true, createdAt: true,
+  reportedUser: { select: { id: true, name: true } },
+  reportedJobPost: { select: { id: true, title: true, status: true } },
+  reviews: { select: { action: true, reviewedAt: true }, orderBy: { reviewedAt: 'desc' } },
+};
+
+router.use(requireSession, requireRole('RECRUITER', 'FINDER'));
+
+router.get('/mine', async (req, res) => {
+  const reports = await getPrisma().report.findMany({
+    where: { reporterId: req.auth.user.id }, select: ownReportFields,
+    orderBy: { createdAt: 'desc' },
+  });
+  res.json({ reports });
+});
+
+router.get('/:reportId', async (req, res) => {
+  const report = await getPrisma().report.findFirst({
+    where: { id: req.params.reportId, reporterId: req.auth.user.id }, select: ownReportFields,
+  });
+  if (!report) return res.status(404).json({ error: 'Report not found' });
+  res.json({ report });
+});
 
 function validTarget(id) {
   return typeof id === 'string' && id === id.trim() && id.length > 0 && id.length <= 191;
 }
 
-router.post('/', requireSession, requireRole('RECRUITER', 'FINDER'), async (req, res) => {
+router.post('/', async (req, res) => {
   const { reportedUserId, reportedJobPostId, reason } = req.body ?? {};
   const hasUser = reportedUserId != null;
   const hasJob = reportedJobPostId != null;

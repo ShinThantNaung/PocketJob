@@ -1,5 +1,6 @@
 import { Link, Navigate, Route, Routes } from 'react-router'
 import AdminReportsPage from '../modules/admin/AdminReportsPage.jsx'
+import MyApplicationPage from '../modules/applications/MyApplicationPage.jsx'
 import AuthPage from '../modules/auth/AuthPage.jsx'
 import RequireSession from '../modules/auth/RequireSession.jsx'
 import JobFeedPage from '../modules/job-posts/JobFeedPage.jsx'
@@ -7,6 +8,7 @@ import JobPostPage from '../modules/job-posts/JobPostPage.jsx'
 import NewJobPostPage from '../modules/job-posts/NewJobPostPage.jsx'
 import PostManagementPage from '../modules/job-posts/PostManagementPage.jsx'
 import NotificationsPage from '../modules/notifications/NotificationsPage.jsx'
+import MyReportsPage from '../modules/reports/MyReportsPage.jsx'
 import ProfilePage from '../modules/profiles/ProfilePage.jsx'
 import Page from '../shared/components/Page.jsx'
 import AppLayout from './AppLayout.jsx'
@@ -39,6 +41,12 @@ export default function AppRoutes({ session, onSignIn, onRegister, onSignOut }) 
             <Route path="profile" element={<ProfilePage isOwnProfile />} />
             <Route path="profiles/:userId" element={<ProfilePage />} />
             <Route path="notifications" element={<NotificationsPage />} />
+            <Route path="reports" element={<MyReportsPage />} />
+            <Route path="reports/:reportId" element={<MyReportsPage />} />
+          </Route>
+
+          <Route element={<RequireSession session={session} roles={['FINDER']} />}>
+            <Route path="applications/:applicationId" element={<MyApplicationPage />} />
           </Route>
 
           <Route element={<RequireSession session={session} roles={['RECRUITER']} />}>

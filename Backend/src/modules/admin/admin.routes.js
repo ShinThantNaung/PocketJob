@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { getPrisma } from '../../shared/prisma.js';
 import { requireRole, requireSession } from '../auth/auth.middleware.js';
+import { createNotification } from '../notifications/notifications.service.js';
 
 const router = Router();
 
@@ -55,16 +56,30 @@ router.post('/reports/:reportId/reviews', async (req, res) => {
 
   const id = req.params.reportId;
   const result = await getPrisma().$transaction(async (tx) => {
+    // Serialize follow-up decisions for this report, including concurrent requests.
+    const [locked] = await tx.$queryRaw`SELECT id FROM reports WHERE id = ${id} FOR UPDATE`;
+    if (!locked) return { code: 404, error: 'Report not found' };
     const report = await tx.report.findUnique({
-      where: { id }, select: { status: true, reportedJobPostId: true },
+      where: { id }, select: { status: true, reportedJobPostId: true, reporterId: true },
     });
-    if (!report) return { code: 404, error: 'Report not found' };
     if (action === 'DELETE_POST' && !report.reportedJobPostId) {
       return { code: 400, error: 'Only job post reports can remove a post' };
     }
-
-    const claimed = await tx.report.updateMany({ where: { id, status: 'PENDING' }, data: { status } });
-    if (!claimed.count) return { code: 409, error: 'Report has already been resolved' };
+    if (report.status !== 'PENDING') {
+      // Resolved reports may receive an annotated follow-up, preserving prior decisions.
+      if (status !== report.status || action !== 'OTHER' || !adminNote?.trim()) {
+        return { code: 409, error: 'Report has already been resolved' };
+      }
+      const previous = await tx.reportReview.findFirst({
+        where: { reportId: id }, orderBy: [{ reviewedAt: 'desc' }, { id: 'desc' }],
+        select: { action: true, adminNote: true },
+      });
+      if (previous?.action === action && previous.adminNote === adminNote.trim()) {
+        return { code: 409, error: 'This follow-up is already recorded' };
+      }
+    } else {
+      await tx.report.update({ where: { id }, data: { status } });
+    }
 
     if (action === 'DELETE_POST') {
       await tx.jobPost.updateMany({
@@ -75,6 +90,13 @@ router.post('/reports/:reportId/reviews', async (req, res) => {
     const review = await tx.reportReview.create({
       data: { reportId: id, adminId: req.auth.user.id, action, adminNote: adminNote?.trim() || null },
     });
+    if (report.status === 'PENDING') {
+      await createNotification(report.reporterId, {
+        type: 'REPORT_REVIEWED', title: 'Report reviewed',
+        message: `Your report has been ${status === 'DISMISSED' ? 'dismissed' : 'reviewed'}.`,
+        targetPath: `/reports/${id}`,
+      }, tx);
+    }
     return { code: 201, review, status };
   });
   if (result.error) return res.status(result.code).json({ error: result.error });

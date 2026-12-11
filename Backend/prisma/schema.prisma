@@ -191,6 +191,8 @@ model JobPost {
   @@index([recruiterId])
   @@index([status])
   @@index([location])
+  @@index([status, createdAt])
+  @@index([recruiterId, status])
   @@map("job_posts")
 }
 
@@ -210,6 +212,7 @@ model JobPostSchedule {
   jobPost JobPost @relation(fields: [jobPostId], references: [id], onDelete: Cascade)
 
   @@index([jobPostId])
+  @@index([jobPostId, dayOfWeek])
   @@map("job_post_schedules")
 }
 
@@ -241,6 +244,7 @@ model JobApplication {
   // A finder can apply only once to each job post
   @@unique([jobPostId, finderId])
   @@index([finderId])
+  @@index([finderId, appliedAt])
   @@index([jobPostId, status])
   @@map("job_applications")
 }
@@ -256,6 +260,7 @@ model Notification {
   type    String
   title   String
   message String @db.Text
+  targetPath String? @map("target_path")
 
   isRead    Boolean  @default(false) @map("is_read")
   createdAt DateTime @default(now()) @map("created_at")
@@ -263,6 +268,7 @@ model Notification {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId, isRead])
+  @@index([userId, isRead, createdAt])
   @@map("notifications")
 }
 
@@ -292,6 +298,7 @@ model Report {
 
   @@index([reporterId])
   @@index([status])
+  @@index([status, createdAt])
   @@index([reportedUserId])
   @@index([reportedJobPostId])
   @@map("reports")
@@ -315,6 +322,7 @@ model ReportReview {
   admin  User   @relation(fields: [adminId], references: [id], onDelete: Restrict)
 
   @@index([reportId])
+  @@index([reportId, reviewedAt])
   @@index([adminId])
   @@map("report_reviews")
 }

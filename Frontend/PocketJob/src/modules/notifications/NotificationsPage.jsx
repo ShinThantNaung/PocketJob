@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react'
+import { useNavigate } from 'react-router'
 import { api } from '../../lib/api.js'
 import { useAuthStore } from '../../stores/authStore.js'
 import Page from '../../shared/components/Page.jsx'
 
 export default function NotificationsPage() {
+  const navigate = useNavigate()
   const accessToken = useAuthStore((state) => state.session?.accessToken)
   const [notifications, setNotifications] = useState(null)
   const [error, setError] = useState(null)
@@ -22,10 +24,18 @@ export default function NotificationsPage() {
     }
   }
 
-  async function markRead(notificationId) {
+  async function openNotification(notification) {
     try {
-      const { notification } = await api.markNotificationRead(accessToken, notificationId)
-      setNotifications((items) => items.map((item) => item.id === notificationId ? notification : item))
+      if (!notification.isRead) {
+        const { notification: updated } = await api.markNotificationRead(accessToken, notification.id)
+        setNotifications((items) => items.map((item) => item.id === notification.id ? updated : item))
+      }
+      const legacyTargets = {
+        APPLICATION_RECEIVED: '/jobs/manage',
+        APPLICATION_STATUS: '/jobs',
+        REPORT_REVIEWED: '/reports',
+      }
+      navigate(notification.targetPath ?? legacyTargets[notification.type] ?? '/notifications')
     } catch (requestError) {
       setError(requestError.message)
     }
@@ -38,7 +48,7 @@ export default function NotificationsPage() {
     {notifications?.length === 0 && <p className="page-loading">You have no notifications.</p>}
     <ul className="notification-list">
       {notifications?.map((notification) => <li key={notification.id} className={notification.isRead ? '' : 'notification-list--unread'}>
-        <button type="button" onClick={() => markRead(notification.id)} disabled={notification.isRead}>
+        <button type="button" onClick={() => openNotification(notification)}>
           <strong>{notification.title}</strong><span>{notification.message}</span><small>{new Date(notification.createdAt).toLocaleString()}</small>
         </button>
       </li>)}

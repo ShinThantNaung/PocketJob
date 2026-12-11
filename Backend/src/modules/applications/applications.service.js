@@ -1,5 +1,6 @@
 import { HttpException } from '../../shared/http-exception.js';
 import { getPrisma } from '../../shared/prisma.js';
+import { createNotification } from '../notifications/notifications.service.js';
 
 const applicantFields = {
   id: true,
@@ -77,13 +78,22 @@ export async function createApplication(finderId, jobPostId, db = getPrisma()) {
 
       const profile = await tx.userProfile.findUnique({
         where: { userId: finderId },
-        select: { cvFileId: true },
+        select: { cvFile: { select: { name: true, type: true, content: true } } },
+      });
+      const snapshot = profile?.cvFile && await tx.cvFile.create({
+        data: {
+          ownerId: finderId,
+          name: profile.cvFile.name,
+          type: profile.cvFile.type,
+          content: profile.cvFile.content,
+        },
+        select: { id: true },
       });
       const application = await tx.jobApplication.create({
         data: {
           finderId,
           jobPostId,
-          cvSnapshotFileId: profile?.cvFileId ?? null,
+          cvSnapshotFileId: snapshot?.id ?? null,
         },
         select: {
           id: true,
@@ -94,6 +104,14 @@ export async function createApplication(finderId, jobPostId, db = getPrisma()) {
           cvSnapshotFile: { select: { name: true, type: true } },
         },
       });
+      const post = await tx.jobPost.findUniqueOrThrow({
+        where: { id: jobPostId }, select: { recruiterId: true, title: true },
+      });
+      await createNotification(post.recruiterId, {
+        type: 'APPLICATION_RECEIVED', title: 'New job application',
+        message: `Someone applied to ${post.title}.`,
+        targetPath: `/jobs/manage/${jobPostId}#application-${application.id}`,
+      }, tx);
       return presentOwnApplication(application);
     });
   } catch (error) {
@@ -120,18 +138,44 @@ export async function listJobPostApplications(recruiterId, jobPostId, db = getPr
 }
 
 export async function updateApplicationStatus(recruiterId, applicationId, status, db = getPrisma()) {
+  return db.$transaction(async tx => {
+    const application = await tx.jobApplication.findFirst({
+      where: { id: applicationId, jobPost: { recruiterId } },
+      select: { id: true, finderId: true, jobPostId: true, status: true },
+    });
+    if (!application) throw new HttpException(404, 'Application not found');
+
+    // Share the post row lock with application creation and post status changes.
+    const [post] = await tx.$queryRaw`
+      SELECT status FROM job_posts WHERE id = ${application.jobPostId} FOR UPDATE
+    `;
+    if (status === 'ACCEPTED' && post.status !== 'RECRUITING') {
+      throw new HttpException(409, 'This job post is no longer accepting applications');
+    }
+    const updated = await tx.jobApplication.update({
+      where: { id: applicationId }, data: { status }, select: applicantFields,
+    });
+    if (status !== application.status) {
+      await createNotification(application.finderId, {
+        type: 'APPLICATION_STATUS', title: 'Application update',
+        message: `Your application is now ${status.toLowerCase()}.`,
+        targetPath: `/applications/${application.id}`,
+      }, tx);
+    }
+    return presentApplicant(updated);
+  });
+}
+
+export async function getOwnApplication(finderId, applicationId, db = getPrisma()) {
   const application = await db.jobApplication.findFirst({
-    where: { id: applicationId, jobPost: { recruiterId } },
-    select: { id: true },
+    where: { id: applicationId, finderId },
+    select: {
+      id: true, status: true, appliedAt: true, updatedAt: true,
+      jobPost: { select: { id: true, title: true, status: true, location: true } },
+    },
   });
   if (!application) throw new HttpException(404, 'Application not found');
-
-  const updated = await db.jobApplication.update({
-    where: { id: applicationId },
-    data: { status },
-    select: applicantFields,
-  });
-  return presentApplicant(updated);
+  return application;
 }
 
 export async function downloadApplicationCv(recruiterId, applicationId, db = getPrisma()) {

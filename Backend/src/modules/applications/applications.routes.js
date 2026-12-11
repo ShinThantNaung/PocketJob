@@ -4,6 +4,7 @@ import { requireRole, requireSession } from '../auth/auth.middleware.js';
 import {
   createApplication,
   downloadApplicationCv,
+  getOwnApplication,
   listJobPostApplications,
   updateApplicationStatus,
 } from './applications.service.js';
@@ -37,6 +38,17 @@ jobPostApplicationsRouter.route('/')
   );
 
 export const applicationsRouter = Router();
+
+applicationsRouter.get(
+  '/:applicationId',
+  requireSession,
+  requireRole('FINDER'),
+  validateRequest({ params: applicationIdParams }),
+  async (req, res) => {
+    const application = await getOwnApplication(req.auth.user.id, req.validated.params.applicationId);
+    res.json({ application });
+  },
+);
 
 applicationsRouter.use(requireSession, requireRole('RECRUITER'));
 applicationsRouter.use((_req, res, next) => {

@@ -41,7 +41,7 @@ Editable fields are `name`, `email`, `age`, `phone`, `gender`, `bio`, `avatar`, 
 
 Changing the account email invalidates active sessions and pending password resets. Sign in with the new email after a successful change. Duplicate emails return HTTP 409 and roll back the entire edit.
 
-MySQL stores each upload in `cv_files`. A profile points to its current file through `cvFileId`. When creating an application, copy that ID into `cvSnapshotFileId` while holding the finder's user row lock. Replacing or deleting the current CV retains files referenced by applications.
+MySQL stores each upload in `cv_files`. A profile points to its current file through `cvFileId`. When creating an application, copy the current CV into a separate file row and store its ID in `cvSnapshotFileId` while holding the finder's user row lock. Replacing or deleting the current CV leaves application snapshots intact.
 
 When upgrading an installation with filesystem CVs, stop the old API, run `npm run db:migrate` and `npm run db:generate`, then run `npm run db:import-cvs` before starting the new API. The importer uses the old `CV_STORAGE_DIR` (default `Backend/storage/cvs`), can resume after a failure, and preserves the source files. Configure MySQL's `max_allowed_packet` above the upload limit with room for query and protocol overhead.
 
@@ -80,6 +80,8 @@ All application routes require a Bearer token. Finders submit one application pe
 | `PATCH /applications/:applicationId/status` | Application's post owner | Sets the status to `PENDING`, `ACCEPTED`, or `REJECTED`. |
 | `GET /applications/:applicationId/cv` | Application's post owner | Downloads the CV snapshot as an attachment. |
 
+`GET /applications/:applicationId` lets the finder view their own application status and basic post details, including after the post is deleted.
+
 ## Job search and moderation
 
 `GET /api/v1/job-posts` accepts `q` (title, description, or location), `status` (`RECRUITING` or `FULL`), and optional `page` and `limit` query parameters. The existing feed still returns `{ posts }`.
@@ -96,9 +98,14 @@ node --env-file=.env.local --test test/modules.test.js
 
 The tests create verified accounts for the relevant roles, sign in through the normal API, and clean up their fixtures.
 
+Resolved reports can receive further admin notes through the review endpoint with the current status, `action: "OTHER"`, and a nonempty `adminNote`. Earlier reviews remain in the history. Post deletion cannot be repeated through a follow-up review.
+
 ## Notifications
 
 Both finders and recruiters can access only their own notifications. Notifications are server-created by feature modules; there is no public endpoint to create or delete them.
+
+The backend creates notifications when a finder applies, a recruiter changes an application status, and an admin resolves a report. These writes share the transaction with the triggering change.
+New notifications include `targetPath`, an internal frontend route to the associated post, application, or report. Older notifications have a null target and can use the relevant overview page.
 
 | Method and path | Behavior |
 | --- | --- |

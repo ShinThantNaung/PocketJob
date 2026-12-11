@@ -44,6 +44,7 @@ after(async () => {
     if (userIds.length) {
       await getPrisma().$transaction([
         getPrisma().report.deleteMany({ where: { reporterId: { in: userIds } } }),
+        getPrisma().jobApplication.deleteMany({ where: { finderId: { in: userIds } } }),
         getPrisma().jobPost.deleteMany({ where: { recruiterId: { in: userIds } } }),
         getPrisma().user.deleteMany({ where: { id: { in: userIds } } }),
       ]);
@@ -64,6 +65,9 @@ test('job posts publish, search, update status and schedules, and soft delete', 
   await request('GET', '/job-posts', null, undefined, 401);
   await request('POST', '/job-posts', finder.token, job, 403);
   await request('POST', '/job-posts', recruiter.token, { ...job, vacancyCount: 0 }, 400);
+  await request('POST', '/job-posts', recruiter.token, {
+    ...job, schedules: [{ dayOfWeek: 6, startTime: '18:00', endTime: '09:00' }],
+  }, 400);
   const { post } = await request('POST', '/job-posts', recruiter.token, job, 201);
   const path = `/job-posts/${post.id}`;
   const detail = await request('GET', path, finder.token, undefined, 200);
@@ -86,6 +90,29 @@ test('job posts publish, search, update status and schedules, and soft delete', 
   assert.equal(update.post.schedules[0].dayOfWeek, 0);
   assert.equal(update.post.vacancyCount, 1);
   await request('POST', `${path}/applications`, finder.token, undefined, 409);
+  const { post: open } = await request('POST', '/job-posts', recruiter.token, job, 201);
+  const currentCv = await getPrisma().cvFile.create({
+    data: { ownerId: finder.id, name: 'resume.txt', type: 'text/plain', content: Buffer.from('CV at application time') },
+  });
+  await getPrisma().userProfile.upsert({
+    where: { userId: finder.id }, create: { userId: finder.id, cvFileId: currentCv.id },
+    update: { cvFileId: currentCv.id },
+  });
+  const { application: pending } = await request('POST', `/job-posts/${open.id}/applications`, finder.token, undefined, 201);
+  const saved = await getPrisma().jobApplication.findUnique({ where: { id: pending.id } });
+  assert.notEqual(saved.cvSnapshotFileId, currentCv.id);
+  const snapshot = await getPrisma().cvFile.findUnique({ where: { id: saved.cvSnapshotFileId } });
+  assert.equal(Buffer.from(snapshot.content).toString(), 'CV at application time');
+  const inbox = await request('GET', '/notifications', recruiter.token, undefined, 200);
+  assert.ok(inbox.notifications.some(item => item.targetPath === `/jobs/manage/${open.id}#application-${pending.id}`));
+  await request('PATCH', `/applications/${pending.id}/status`, recruiter.token, { status: 'ACCEPTED' }, 200);
+  const finderInbox = await request('GET', '/notifications', finder.token, undefined, 200);
+  assert.ok(finderInbox.notifications.some(item => item.targetPath === `/applications/${pending.id}`));
+  const ownApplication = await request('GET', `/applications/${pending.id}`, finder.token, undefined, 200);
+  assert.equal(ownApplication.application.jobPost.id, open.id);
+  await request('GET', `/applications/${pending.id}`, other.token, undefined, 403);
+  await request('PATCH', `/job-posts/${open.id}`, recruiter.token, { status: 'FULL' }, 200);
+  await request('PATCH', `/applications/${pending.id}/status`, recruiter.token, { status: 'ACCEPTED' }, 409);
   await request('DELETE', path, other.token, undefined, 404);
   await request('DELETE', path, recruiter.token, undefined, 204);
   await request('GET', path, finder.token, undefined, 404);
@@ -138,7 +165,17 @@ test('admins can review, remove a reported post, and dismiss a user report', asy
   assert.equal(reviewed.reportedJobPost.status, 'DELETED');
   assert.equal(reviewed.reviews.length, 1);
   assert.equal(reviewed.reviews[0].admin.id, admin.id);
+  const ownReport = await request('GET', `/reports/${report.id}`, finder.token, undefined, 200);
+  assert.equal(ownReport.report.status, 'REVIEWED');
+  await request('GET', `/reports/${report.id}`, recruiter.token, undefined, 404);
+  const reportInbox = await request('GET', '/notifications', finder.token, undefined, 200);
+  assert.ok(reportInbox.notifications.some(item => item.targetPath === `/reports/${report.id}`));
   await request('GET', `/job-posts/${post.id}`, finder.token, undefined, 404);
+  await request('POST', `${path}/reviews`, admin.token, {
+    status: 'REVIEWED', action: 'OTHER', adminNote: 'Follow-up recorded',
+  }, 201);
+  const followUp = await request('GET', path, admin.token, undefined, 200);
+  assert.equal(followUp.report.reviews.length, 2);
 
   const user = await request('POST', '/reports', finder.token, {
     reportedUserId: recruiter.id, reason: 'Review this profile',
