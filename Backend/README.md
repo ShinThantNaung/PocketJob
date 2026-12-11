@@ -1,6 +1,6 @@
 # PocketJob backend
 
-From `Backend`, run `npm ci`. Set `DATABASE_URL` and `AUTH_JWT_SECRET` in the environment or in the ignored `.env.local` file. Generate a signing secret with `node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"`. Use a different secret per environment.
+From `Backend`, run `npm ci`. Set `DATABASE_URL` and `AUTH_JWT_SECRET` in the environment or in the ignored `.env.local` file. Generate a signing secret with `node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"`. Use a different secret per environment. Local MySQL 8 instances using `caching_sha2_password` work automatically. For a trusted remote non-TLS MySQL 8 instance, set `DATABASE_ALLOW_PUBLIC_KEY_RETRIEVAL=true`; prefer TLS for remote databases.
 
 Run `npm run db:migrate`, `npm run db:generate`, and `npm run dev`. Use `npm start` to run without watch mode. The server reads `PORT` from the environment and defaults to 3000.
 
