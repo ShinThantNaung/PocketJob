@@ -149,13 +149,16 @@ export async function updateApplicationStatus(recruiterId, applicationId, status
     const [post] = await tx.$queryRaw`
       SELECT status FROM job_posts WHERE id = ${application.jobPostId} FOR UPDATE
     `;
+    const [current] = await tx.$queryRaw`
+      SELECT status FROM job_applications WHERE id = ${applicationId} FOR UPDATE
+    `;
     if (status === 'ACCEPTED' && post.status !== 'RECRUITING') {
       throw new HttpException(409, 'This job post is no longer accepting applications');
     }
     const updated = await tx.jobApplication.update({
       where: { id: applicationId }, data: { status }, select: applicantFields,
     });
-    if (status !== application.status) {
+    if (status !== current.status) {
       await createNotification(application.finderId, {
         type: 'APPLICATION_STATUS', title: 'Application update',
         message: `Your application is now ${status.toLowerCase()}.`,

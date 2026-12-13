@@ -7,7 +7,7 @@ import {
   markAllNotificationsRead,
   markNotificationRead,
 } from './notifications.service.js';
-import { notificationIdParams } from './notifications.validation.js';
+import { notificationIdParams, notificationListQuery } from './notifications.validation.js';
 
 const router = Router();
 
@@ -17,9 +17,8 @@ router.use((_req, res, next) => {
   next();
 });
 
-router.get('/', async (req, res) => {
-  const notifications = await listNotifications(req.auth.user.id);
-  res.json({ notifications });
+router.get('/', validateRequest({ query: notificationListQuery }), async (req, res) => {
+  res.json(await listNotifications(req.auth.user.id, req.validated.query));
 });
 
 router.get('/unread-count', async (req, res) => {

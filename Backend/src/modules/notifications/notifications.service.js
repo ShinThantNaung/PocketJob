@@ -23,12 +23,15 @@ export function createNotification(userId, { type, title, message, targetPath },
   });
 }
 
-export function listNotifications(userId, db = getPrisma()) {
-  return db.notification.findMany({
+export async function listNotifications(userId, { page = 1, limit = 20 } = {}, db = getPrisma()) {
+  const rows = await db.notification.findMany({
     where: { userId },
     select: notificationFields,
     orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+    take: limit + 1,
+    skip: (page - 1) * limit,
   });
+  return { notifications: rows.slice(0, limit), page, hasMore: rows.length > limit };
 }
 
 export async function getUnreadNotificationCount(userId, db = getPrisma()) {

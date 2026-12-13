@@ -8,12 +8,23 @@ export default function NotificationsPage() {
   const navigate = useNavigate()
   const accessToken = useAuthStore((state) => state.session?.accessToken)
   const [notifications, setNotifications] = useState(null)
+  const [page, setPage] = useState(1)
+  const [hasMore, setHasMore] = useState(false)
+  const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
 
   useEffect(() => {
     if (!accessToken) return
-    api.listNotifications(accessToken).then(({ notifications: items }) => setNotifications(items)).catch((requestError) => setError(requestError.message))
-  }, [accessToken])
+    let active = true
+    api.listNotifications(accessToken, page).then(({ notifications: items, hasMore: more }) => {
+      if (!active) return
+      setNotifications((current) => page === 1 ? items : [...(current ?? []), ...items])
+      setHasMore(more)
+    }).catch((requestError) => {
+      if (active) setError(requestError.message)
+    }).finally(() => { if (active) setLoading(false) })
+    return () => { active = false }
+  }, [accessToken, page])
 
   async function markAllRead() {
     try {
@@ -53,5 +64,9 @@ export default function NotificationsPage() {
         </button>
       </li>)}
     </ul>
+    {hasMore && <button className="button-secondary" type="button" disabled={loading} onClick={() => {
+      setLoading(true)
+      setPage((value) => value + 1)
+    }}>{loading ? 'Loading…' : 'Load more notifications'}</button>}
   </Page>
 }

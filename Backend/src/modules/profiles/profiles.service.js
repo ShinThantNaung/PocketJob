@@ -70,11 +70,14 @@ export async function updateProfile(userId, { name, email, ...fields }) {
       if (name !== undefined || emailChanged) {
         await tx.user.update({
           where: { id: userId },
-          data: { name, ...(emailChanged && { email, passwordVersion: { increment: 1 } }) },
+          data: { name, ...(emailChanged && {
+            email, emailVerifiedAt: null, passwordVersion: { increment: 1 },
+          }) },
         });
       }
       if (emailChanged) {
         await tx.passwordReset.deleteMany({ where: { userId } });
+        await tx.emailVerification.deleteMany({ where: { userId } });
         await tx.authSession.deleteMany({ where: { userId } });
       }
       if (Object.keys(fields).length) {

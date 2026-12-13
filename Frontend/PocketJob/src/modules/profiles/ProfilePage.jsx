@@ -73,7 +73,7 @@ function ProfileEditor({ initialProfile, token }) {
     event.preventDefault()
     const fields = new FormData(event.currentTarget)
     perform(async () => {
-      const { profile } = await api.updateProfile(token, {
+      const { profile, verificationEmailSent } = await api.updateProfile(token, {
         name: fields.get('name'),
         email: fields.get('email'),
         age: fields.get('age') ? Number(fields.get('age')) : null,
@@ -90,7 +90,9 @@ function ProfileEditor({ initialProfile, token }) {
           : null }
       })
       if (profile.email !== initialProfile.email) {
-        navigate('/login', { replace: true, state: { emailChanged: true } })
+        navigate('/verify-email', { replace: true, state: {
+          email: profile.email, emailChanged: true, verificationEmailSent,
+        } })
         return
       }
       return 'Profile saved.'

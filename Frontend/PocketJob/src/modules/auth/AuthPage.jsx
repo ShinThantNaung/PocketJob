@@ -159,7 +159,8 @@ export default function AuthPage({ onSignIn, onRegister }) {
         const response = await api.forgotPassword(form.elements.email.value)
         setNotice({ type: 'success', message: response.message })
       } else if (isReset) {
-        const token = new URLSearchParams(window.location.search).get('token')
+        const token = new URLSearchParams(window.location.hash.slice(1)).get('token')
+          ?? new URLSearchParams(window.location.search).get('token')
         if (!token) throw new Error('A valid password reset token is required')
         await api.resetPassword(token, form.elements['new-password'].value)
         setNotice({ type: 'success', message: 'Your password was reset. You can now sign in.' })
@@ -181,7 +182,9 @@ export default function AuthPage({ onSignIn, onRegister }) {
     <main className="auth-main"><section className="auth-card" aria-labelledby="auth-title">
       {isRegister ? <Register onSubmit={submit} /> : isVerify ? <VerifyEmail onSubmit={submit} onResend={resendVerification} email={locationState?.email} /> : isForgot ? <ForgotPassword onSubmit={submit} /> : (isReset || isChange) ? <NewPassword changePassword={isChange} onSubmit={submit} /> : <SignIn onSubmit={submit} />}
       {notice && <Notice type={notice.type}>{notice.message}</Notice>}
-      {!notice && pathname === '/login' && locationState?.emailChanged && <Notice type="success">Email updated. Sign in with your new address.</Notice>}
+      {!notice && pathname === '/verify-email' && locationState?.emailChanged && <Notice type={locationState.verificationEmailSent ? 'success' : 'error'}>{locationState.verificationEmailSent
+        ? 'Email updated. Enter the verification code sent to your new address.'
+        : 'Email updated, but the verification code could not be sent. Use Resend code to try again.'}</Notice>}
       {!notice && pathname === '/login' && locationState?.emailVerified && <Notice type="success">Email verified. You can now sign in.</Notice>}
     </section></main>
     <footer className="auth-footer"><p>{isForgot || isReset ? 'Need help? Contact your campus or local PocketJob administrator.' : 'PocketJob connects part-time job finders and local recruiters. Sign in required to browse posts.'}</p></footer>

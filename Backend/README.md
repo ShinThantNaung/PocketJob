@@ -12,7 +12,9 @@ Auth routes use `/api/v1/auth`. Send request bodies as JSON and authenticate pro
 
 | Method and path | Request body | Success |
 | --- | --- | --- |
-| `POST /register` | `name`, `email`, `password`, `role` (`FINDER` or `RECRUITER`) | `201` with `{ user }` |
+| `POST /register` | `name`, `email`, `password`, `role` (`FINDER` or `RECRUITER`) | `201` with `{ user, message }`; sends a six-digit verification code |
+| `POST /email-verification/verify` | `email`, `code` | `200` after confirming the address |
+| `POST /email-verification/resend` | `email` | `202` with the same message for eligible and ineligible addresses |
 | `POST /login` | `email`, `password` | `200` with `{ accessToken, tokenType, expiresIn, user }` |
 | `GET /session` | Bearer token | `200` with `{ user }` |
 | `POST /logout` | Bearer token | `204` after revoking the current session |
@@ -20,9 +22,9 @@ Auth routes use `/api/v1/auth`. Send request bodies as JSON and authenticate pro
 | `POST /password/forgot` | `email` | `202` with the same message for known and unknown addresses |
 | `POST /password/reset` | `token`, `newPassword` | `204` after consuming the token and revoking all sessions |
 
-Access tokens expire after 15 minutes. Protected routes verify the JWT and look up the active session and current role in MySQL. The session endpoint and sign-in return the account ID, name, email, and role.
+Access tokens expire after 15 minutes. Protected routes verify the JWT and look up the active session and current role in MySQL. The session endpoint and sign-in return the account ID, name, email, and role. New accounts must verify their email before signing in. Set `RESEND_API_KEY` and optionally `RESEND_FROM_EMAIL` for verification delivery. Verification codes expire after 10 minutes and allow five attempts.
 
-Set `AUTH_SMTP_URL`, `AUTH_MAIL_FROM`, and `FRONTEND_URL` to enable password reset delivery. Use a TLS-enabled SMTP service and an HTTPS frontend origin in production. Reset links expire after 15 minutes and use `/reset-password#token=...` so the frontend can send the token to the reset endpoint. The frontend reset form still needs to be implemented. Login, registration, and password endpoints are rate limited per IP per API process.
+Set `AUTH_SMTP_URL`, `AUTH_MAIL_FROM`, and `FRONTEND_URL` to enable password reset delivery. Use a TLS-enabled SMTP service and an HTTPS frontend origin in production. Reset links expire after 15 minutes and use `/reset-password#token=...` so the frontend can send the token to the reset endpoint. Login, registration, verification, and password endpoints are rate limited per IP per API process.
 
 ## Profiles
 
@@ -39,7 +41,7 @@ All routes below use `/api/v1/profiles` and require a finder or recruiter Bearer
 
 Editable fields are `name`, `email`, `age`, `phone`, `gender`, `bio`, `avatar`, and finder-only `availableToHire`. Use JSON null to clear an optional demographic field, bio, or avatar. Gender choices are `female`, `male`, `non-binary`, and `prefer-not`. Finder avatars are `school`, `face`, `coffee`, `menu_book`, and `pets`. Recruiter avatars are `storefront`, `business`, `local_cafe`, and `restaurant`.
 
-Changing the account email invalidates active sessions and pending password resets. Sign in with the new email after a successful change. Duplicate emails return HTTP 409 and roll back the entire edit.
+Changing the account email invalidates active sessions and pending password resets, clears the verified state, and sends a new verification code to the new address. The response includes `verificationEmailSent`; when false, the address changed but code delivery failed, and the user can use the verification page's resend action. Verify the new address before signing in. Duplicate emails return HTTP 409 and roll back the entire edit.
 
 MySQL stores each upload in `cv_files`. A profile points to its current file through `cvFileId`. When creating an application, copy the current CV into a separate file row and store its ID in `cvSnapshotFileId` while holding the finder's user row lock. Replacing or deleting the current CV leaves application snapshots intact.
 
@@ -84,7 +86,7 @@ All application routes require a Bearer token. Finders submit one application pe
 
 ## Job search and moderation
 
-`GET /api/v1/job-posts` accepts `q` (title, description, or location), `status` (`RECRUITING` or `FULL`), and optional `page` and `limit` query parameters. The existing feed still returns `{ posts }`.
+`GET /api/v1/job-posts` accepts `q` (title, description, or location), `status` (`RECRUITING` or `FULL`), and optional `page` and `limit` query parameters. It returns `{ posts, page, hasMore }`. Pages default to 20 posts and cannot exceed 100 posts.
 
 Finders and recruiters can submit `POST /api/v1/reports` with a `reason` and either `reportedJobPostId` or `reportedUserId`. Admins can list and open reports at `/api/v1/admin/reports` and submit `POST /api/v1/admin/reports/:reportId/reviews` with `status`, `action`, and an optional `adminNote`. Use `REVIEWED` with `DELETE_POST` to remove a reported job, `REVIEWED` with `NO_ACTION` to close a reviewed report, or `DISMISSED` with `NO_ACTION` to dismiss it.
 
@@ -109,7 +111,7 @@ New notifications include `targetPath`, an internal frontend route to the associ
 
 | Method and path | Behavior |
 | --- | --- |
-| `GET /notifications` | Returns `{ notifications }`, newest first. Each item has `id`, `type`, `title`, `message`, `isRead`, and `createdAt`. |
+| `GET /notifications` | Accepts optional `page` and `limit` (default 20, maximum 100). Returns `{ notifications, page, hasMore }`, newest first. Each item has `id`, `type`, `title`, `message`, `targetPath`, `isRead`, and `createdAt`. |
 | `GET /notifications/unread-count` | Returns `{ unreadCount }` for the navigation badge. |
 | `PATCH /notifications/read-all` | Marks every unread notification for the current user as read and returns `{ updatedCount }`. |
 | `PATCH /notifications/:notificationId/read` | Marks the current user's notification as read and returns it; another user's ID returns HTTP 404. |

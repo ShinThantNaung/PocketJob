@@ -50,13 +50,15 @@ router.get('/', validateRequest({ query: postQuery }), async (req, res) => {
     where.OR = ['title', 'description', 'location'].map(field => ({ [field]: { contains: search } }));
   }
   const take = limit ?? 20;
-  const posts = await getPrisma().jobPost.findMany({
+  const currentPage = page ?? 1;
+  const rows = await getPrisma().jobPost.findMany({
     where,
     include: postInclude,
     orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
-    ...(page !== undefined || limit !== undefined ? { take, skip: ((page ?? 1) - 1) * take } : {}),
+    take: take + 1,
+    skip: (currentPage - 1) * take,
   });
-  res.json({ posts });
+  res.json({ posts: rows.slice(0, take), page: currentPage, hasMore: rows.length > take });
 });
 
 router.post('/', recruiterOnly, validateRequest({ body: postFields }), async (req, res) => {

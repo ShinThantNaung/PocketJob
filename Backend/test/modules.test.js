@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
-import { randomUUID } from 'node:crypto';
+import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import { after, before, test } from 'node:test';
 import app from '../src/app.js';
 import { getPrisma } from '../src/shared/prisma.js';
 import { hashPassword } from '../src/modules/auth/auth.passwords.js';
+import { updateProfile } from '../src/modules/profiles/profiles.service.js';
 
 const prefix = `pocketjob-test-${randomUUID()}`;
 const password = randomUUID();
@@ -186,6 +187,121 @@ test('admins can review, remove a reported post, and dismiss a user report', asy
     status: 'DISMISSED', action: 'NO_ACTION',
   }, 201);
   assert.equal(dismissed.status, 'DISMISSED');
+});
+
+test('changing an email requires verification and revokes the old session', async () => {
+  await request('POST', '/auth/register', null, {
+    name: 'Admin attempt', email: `${prefix}-admin@example.invalid`, password, role: 'ADMIN',
+  }, 400);
+  const oldEmail = `${prefix}-email-old@example.invalid`;
+  const newEmail = `${prefix}-email-new@example.invalid`;
+  const { id } = await getPrisma().user.create({
+    data: { name: 'email test', email: oldEmail, role: 'FINDER',
+      passwordHash: await hashPassword(password), emailVerifiedAt: new Date() },
+  });
+  userIds.push(id);
+  const { accessToken } = await request('POST', '/auth/login', null, { email: oldEmail, password }, 200);
+  await updateProfile(id, { email: newEmail });
+  const changed = await getPrisma().user.findUnique({ where: { id } });
+  assert.equal(changed.emailVerifiedAt, null);
+  await request('GET', '/auth/session', accessToken, undefined, 401);
+  await request('POST', '/auth/login', null, { email: newEmail, password }, 403);
+
+  const code = '123456';
+  await getPrisma().emailVerification.create({
+    data: { userId: id, codeHash: createHash('sha256').update(`${id}:${code}`).digest('hex'),
+      expiresAt: new Date(Date.now() + 600_000), sentAt: new Date() },
+  });
+  await request('POST', '/auth/email-verification/verify', null, { email: newEmail, code }, 200);
+  await request('POST', '/auth/login', null, { email: newEmail, password }, 200);
+});
+
+test('password reset consumes its token and revokes active sessions', async () => {
+  const email = `${prefix}-reset@example.invalid`;
+  const { id } = await getPrisma().user.create({
+    data: { name: 'reset test', email, role: 'FINDER',
+      passwordHash: await hashPassword(password), emailVerifiedAt: new Date() },
+  });
+  userIds.push(id);
+  const { accessToken } = await request('POST', '/auth/login', null, { email, password }, 200);
+  const token = randomBytes(32).toString('base64url');
+  await getPrisma().passwordReset.create({ data: {
+    userId: id, tokenHash: createHash('sha256').update(token).digest('hex'),
+    passwordVersion: 0, expiresAt: new Date(Date.now() + 600_000),
+  } });
+  const newPassword = randomUUID();
+  await request('POST', '/auth/password/reset', null, { token, newPassword }, 204);
+  await request('GET', '/auth/session', accessToken, undefined, 401);
+  await request('POST', '/auth/login', null, { email, password }, 401);
+  await request('POST', '/auth/login', null, { email, password: newPassword }, 200);
+  await request('POST', '/auth/password/reset', null, { token, newPassword }, 400);
+});
+
+test('concurrent identical application updates notify the finder once', async () => {
+  const { recruiter, finder } = users;
+  const { post } = await request('POST', '/job-posts', recruiter.token, job, 201);
+  const { application } = await request('POST', `/job-posts/${post.id}/applications`, finder.token, undefined, 201);
+  const beforeCount = await getPrisma().notification.count({
+    where: { userId: finder.id, type: 'APPLICATION_STATUS' },
+  });
+  const path = `/applications/${application.id}/status`;
+  const results = await Promise.all([1, 2].map(() => request('PATCH', path, recruiter.token, { status: 'REJECTED' }, 200)));
+  assert.ok(results.every((result) => result.application.status === 'REJECTED'));
+  const afterCount = await getPrisma().notification.count({
+    where: { userId: finder.id, type: 'APPLICATION_STATUS' },
+  });
+  assert.equal(afterCount - beforeCount, 1);
+});
+
+test('job and notification lists have bounded, traversable pages', async () => {
+  const { recruiter, finder } = users;
+  const term = `pagination-${randomUUID()}`;
+  await getPrisma().jobPost.createMany({ data: Array.from({ length: 21 }, (_, index) => ({
+    recruiterId: recruiter.id, title: `${term}-${index}`, description: 'Pagination test',
+    location: 'Mandalay', contact: '555-0100', vacancyCount: 1,
+  })) });
+  const first = await request('GET', `/job-posts?q=${term}`, finder.token, undefined, 200);
+  assert.equal(first.posts.length, 20);
+  assert.equal(first.hasMore, true);
+  const second = await request('GET', `/job-posts?q=${term}&page=2`, finder.token, undefined, 200);
+  assert.equal(second.posts.length, 1);
+  assert.equal(second.hasMore, false);
+
+  await getPrisma().notification.createMany({ data: Array.from({ length: 21 }, (_, index) => ({
+    userId: finder.id, type: 'TEST', title: `Notice ${index}`, message: 'Pagination test',
+  })) });
+  const notices = await request('GET', '/notifications', finder.token, undefined, 200);
+  assert.equal(notices.notifications.length, 20);
+  assert.equal(notices.hasMore, true);
+  const next = await request('GET', '/notifications?page=2', finder.token, undefined, 200);
+  assert.ok(next.notifications.length > 0);
+  assert.ok(!next.notifications.some(({ id }) => notices.notifications.some((item) => item.id === id)));
+  await request('GET', '/notifications?limit=101', finder.token, undefined, 400);
+
+  const unread = await request('GET', '/notifications/unread-count', finder.token, undefined, 200);
+  assert.ok(unread.unreadCount >= 21);
+  await request('PATCH', `/notifications/${notices.notifications[0].id}/read`, users.other.token, undefined, 404);
+  await request('PATCH', `/notifications/${notices.notifications[0].id}/read`, finder.token, undefined, 200);
+  await request('PATCH', '/notifications/read-all', finder.token, undefined, 200);
+  assert.equal((await request('GET', '/notifications/unread-count', finder.token, undefined, 200)).unreadCount, 0);
+});
+
+test('profile CV upload, download, and removal work through the API', async () => {
+  const token = users.other.token;
+  const updated = await request('PATCH', '/profiles/me', token, { bio: 'Updated profile' }, 200);
+  assert.equal(updated.profile.bio, 'Updated profile');
+  assert.equal((await request('GET', '/profiles/me', token, undefined, 200)).profile.bio, 'Updated profile');
+  const body = new FormData();
+  body.set('cv', new Blob(['CV file'], { type: 'text/plain' }), 'resume.txt');
+  const upload = await fetch(`${base}/profiles/me/cv`, { method: 'PUT',
+    headers: { Authorization: `Bearer ${token}` }, body });
+  assert.equal(upload.status, 200);
+  assert.equal((await upload.json()).cv.name, 'resume.txt');
+  const download = await fetch(`${base}/profiles/me/cv`, { headers: { Authorization: `Bearer ${token}` } });
+  assert.equal(download.status, 200);
+  assert.equal(await download.text(), 'CV file');
+  await request('DELETE', '/profiles/me/cv', token, undefined, 204);
+  await request('GET', '/profiles/me/cv', token, undefined, 404);
 });
 
 test('logging out revokes feature access', async () => {

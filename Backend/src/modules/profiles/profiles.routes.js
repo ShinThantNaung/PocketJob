@@ -1,6 +1,8 @@
 import { Router } from 'express';
+import { HttpException } from '../../shared/http-exception.js';
 import { validateRequest } from '../../shared/validate-request.js';
 import { requireRole, requireSession } from '../auth/auth.middleware.js';
+import { ensureVerificationEmailIsConfigured, sendEmailVerification } from '../auth/auth.verification.js';
 import { profilePatch } from './profiles.validation.js';
 import { receiveCv } from './cv-storage.js';
 import { deleteCv, downloadCv, getOwnProfile, getPublicProfile, updateProfile, uploadCv } from './profiles.service.js';
@@ -19,7 +21,20 @@ router.get('/me', async (req, res) => {
 });
 
 router.patch('/me', validateRequest({ body: profilePatch }), async (req, res) => {
-  res.json({ profile: await updateProfile(req.auth.user.id, req.validated.body) });
+  const emailChanged = req.validated.body.email !== undefined
+    && req.validated.body.email !== req.auth.user.email;
+  if (emailChanged) ensureVerificationEmailIsConfigured();
+  const profile = await updateProfile(req.auth.user.id, req.validated.body);
+  let verificationEmailSent = false;
+  if (emailChanged) {
+    try {
+      await sendEmailVerification(profile);
+      verificationEmailSent = true;
+    } catch (error) {
+      if (!(error instanceof HttpException && error.status === 503)) throw error;
+    }
+  }
+  res.json({ profile, ...(emailChanged && { verificationEmailSent }) });
 });
 
 router.get('/me/cv', async (req, res) => {
