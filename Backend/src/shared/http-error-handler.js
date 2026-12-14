@@ -2,7 +2,11 @@ import { STATUS_CODES } from 'node:http';
 import { HttpException } from './http-exception.js';
 import { RequestValidationError } from './validate-request.js';
 
-export function httpErrorHandler(error, _req, res, next) {
+export function httpErrorHandler(error, req, res, next) {
+  if (!(error instanceof HttpException) && !(Number.isInteger(error?.status) && error.status >= 400 && error.status < 500)) {
+    req.log.error({ err: error }, 'Unhandled request error');
+  }
+
   if (res.headersSent) {
     return next(error);
   }

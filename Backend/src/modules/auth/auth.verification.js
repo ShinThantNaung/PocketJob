@@ -2,6 +2,7 @@ import { createHash, randomInt, timingSafeEqual } from 'node:crypto';
 import { Resend } from 'resend';
 import { HttpException } from '../../shared/http-exception.js';
 import { getPrisma } from '../../shared/prisma.js';
+import { logger } from '../../shared/logger.js';
 import { publicUserFields } from './auth.service.js';
 
 const verificationLifetime = 10 * 60 * 1000;
@@ -54,14 +55,14 @@ async function deliverCode(email, code) {
       html: `<p>Your PocketJob verification code is:</p><p style="font-size: 28px; font-weight: 700; letter-spacing: 0.2em;">${code}</p><p>This code expires in 10 minutes.</p>`,
     });
     if (error) {
-      console.error('Resend rejected verification email', error.message);
+      logger.error({ reason: error.message }, 'Resend rejected verification email');
       throw new HttpException(503, 'Email verification is unavailable');
     }
   } catch (error) {
     if (error instanceof HttpException) {
       throw error;
     }
-    console.error('Could not send verification email', error);
+    logger.error({ err: error }, 'Could not send verification email');
     throw new HttpException(503, 'Email verification is unavailable');
   }
 }

@@ -4,6 +4,8 @@ From `Backend`, run `npm ci`. Set `DATABASE_URL` and `AUTH_JWT_SECRET` in the en
 
 Run `npm run db:migrate`, `npm run db:generate`, and `npm run dev`. Use `npm start` to run without watch mode. The server reads `PORT` from the environment and defaults to 3000.
 
+The API writes JSON logs to stdout with Pino. Set `LOG_LEVEL` (for example, `debug` or `warn`) to change the minimum level; the default is `info`. Each completed request records its method, path, status, duration, and an `X-Request-Id` response header. Request bodies, query strings, and authorization headers are excluded from request logs. Unexpected server errors are logged with their stack trace and return a generic response.
+
 `GET http://localhost:3000/api/v1/health` returns `{"status":"ok"}` when the Express process is responding. Authentication and profile routes are implemented.
 
 ## Authentication

@@ -2,6 +2,7 @@ import { createHash, randomBytes } from 'node:crypto';
 import nodemailer from 'nodemailer';
 import { HttpException } from '../../shared/http-exception.js';
 import { getPrisma } from '../../shared/prisma.js';
+import { logger } from '../../shared/logger.js';
 import { hashPassword } from './auth.passwords.js';
 import { updatePasswordAndRevokeSessions } from './auth.service.js';
 
@@ -30,7 +31,7 @@ export function queuePasswordReset(email) {
 
   setImmediate(() => {
     sendPasswordReset(email, resetPage, AUTH_MAIL_FROM).catch(() => {
-      console.error('Could not process password reset email');
+      logger.error('Could not process password reset email');
     });
   });
 }
